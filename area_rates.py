@@ -70,6 +70,13 @@ AREA_RATE_FEATURES = sorted([
 # Dated parcel snapshot recorded from a previous run, if any (see get_parcels()).
 PARCEL_EXPORT_PATH = _config.get("Parcels", "export_path", fallback="").strip()
 
+# Transit boundary for this season (see [Transit] in area_rates.ini).
+# source: feature class to select the boundary from. Blank means the
+#   LND_area_rate_transit layer in the SDE workspace being processed.
+# descrip: exact DESCRIP value of the boundary to use. Blank means "{YEAR} Local Transit".
+TRANSIT_SOURCE = _config.get("Transit", "source", fallback="").strip()
+TRANSIT_DESCRIP = _config.get("Transit", "descrip", fallback="").strip() or f"{YEAR} Local Transit"
+
 
 def save_parcel_export_path(export_path):
     """Record the dated parcel snapshot path in area_rates.ini so future runs reuse it."""
@@ -301,21 +308,32 @@ if __name__ == "__main__":
                     continue
 
                 elif feature_name == "LND_area_rate_transit":
+                    transit_source = TRANSIT_SOURCE or feature_name
+
+                    if TRANSIT_SOURCE and not arcpy.Exists(TRANSIT_SOURCE):
+                        raise FileNotFoundError(
+                            f"Transit source not found: {TRANSIT_SOURCE}. "
+                            f"Check [Transit] source in {CONFIG_PATH}."
+                        )
+
+                    logger.info(f"\tTransit source: {transit_source}")
+                    logger.info(f"\tTransit boundary: DESCRIP = '{TRANSIT_DESCRIP}'")
+
                     feature = arcpy.Select_analysis(
-                        in_features=feature_name,
+                        in_features=transit_source,
                         out_feature_class=os.path.join(local_workspace, feature_name),
-                        where_clause=f"DESCRIP LIKE '{YEAR} Local Transit'"
+                        where_clause=f"DESCRIP = '{TRANSIT_DESCRIP}'"
                     )[0]
 
                     transit_count = int(arcpy.management.GetCount(feature)[0])
 
                     if transit_count == 0:
                         raise ValueError(
-                            f"No '{YEAR} Local Transit' boundary found in {feature_name}. "
-                            f"Confirm this year's transit boundary is loaded before rerunning."
+                            f"No '{TRANSIT_DESCRIP}' boundary found in {transit_source}. "
+                            f"Check [Transit] in {CONFIG_PATH}."
                         )
 
-                    logger.info(f"\tSelected {transit_count} '{YEAR} Local Transit' boundary feature(s)")
+                    logger.info(f"\tSelected {transit_count} '{TRANSIT_DESCRIP}' boundary feature(s)")
 
                 try:
                     # Create AR_XXX tables through overlay analysis
