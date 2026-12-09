@@ -83,6 +83,15 @@ alter_final_tables.py
           LND_area_rate_Priv_Road uncommented, split R000 to R210 into SAP_PrivRd_{code}, no errors.
           The leftover SAP_PrivRd_*_compare tables in QA are not read by anything and can be dropped later.
         - NEXT: restore the commented features in the local ini, then go to step 3. Transit stays on hold.
+        - RERUN NEEDED for private roads and commercial (fixes in 51cfac9, see known_issues.md sections 4 and 7):
+            a. Copy the updated area_rates.py and SQL files to T:.
+            b. Rerun area_rates.py with only private roads uncommented (reuses the Parcel_20261209 snapshot).
+            c. Rerun prepare_sql_scripts.py. Delete or rename the v2026_Winter - SAP folder first, because it
+               raises if it exists. Or copy the 4 changed SQL files there (Run_ComFacServ.sql,
+               ar_ComFacServ1_pid_SAP.sql, Run_PrivRd.sql, ar_PrivRd1_pid_SAP.sql).
+            d. Rerun Run_ComFacServ.sql and Run_PrivRd.sql.
+            e. Recompare against qc/2026_winter_baseline_m1_r_counts.csv.
+        - Transit is still waiting on Tristan.
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - NEXT
         - Run prepare_sql_scripts.py, then the Run_*.sql files on q21 (GISRW01) except transit, then the
           PrivRd scripts one at a time.
