@@ -105,7 +105,17 @@ def get_parcels(local_workspace):
     :return: path to the dated parcel snapshot feature class
     """
 
-    if PARCEL_EXPORT_PATH and arcpy.Exists(PARCEL_EXPORT_PATH):
+    if PARCEL_EXPORT_PATH:
+
+        # A recorded snapshot must never be silently replaced with today's parcels:
+        # every run in the season has to use the exact same parcels
+        if not arcpy.Exists(PARCEL_EXPORT_PATH):
+            raise FileNotFoundError(
+                f"Recorded parcel snapshot not found: {PARCEL_EXPORT_PATH}. "
+                f"Check the path is reachable (e.g. T: is mapped). Only clear export_path "
+                f"in {CONFIG_PATH} if you intend to export new parcels."
+            )
+
         logger.info(f"Using previously exported parcels: {PARCEL_EXPORT_PATH}")
         return PARCEL_EXPORT_PATH
 
