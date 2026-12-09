@@ -14,7 +14,7 @@ import os
 import shutil
 
 YEAR = "2026"
-SEASON = "Summer"
+SEASON = "Winter"
 
 REPO_SQL_DIR = os.path.join(os.path.dirname(__file__), "SQL")
 DEST_ROOT = r"T:\work\giss\tools\Area_Rates"
