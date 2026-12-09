@@ -45,12 +45,31 @@ alter_final_tables.py
         - Priv_Road 24 (22 codes R000 to R210, R140 has 2 polygons)
         - LND_parcel_polygon 188,028
         - Note: the whole LND_area_rate_transit table is copied. The year in get_default_features() is not
-          applied as a filter. area_rates.py selects "2026 Local Transit" and stops with a ValueError if
-          no boundary matches.
-    2. area_rates.py - IN PROGRESS
+          applied as a filter. area_rates.py selects the transit boundary using the [Transit] section of
+          area_rates.ini (see step 2) and stops with a ValueError if no boundary matches.
+    2. area_rates.py - IN PROGRESS (8 of 9 SAP tables built, transit to rerun)
         - First run of the season: log line "Exporting dated parcel snapshot"
         - Later runs: log line "Using previously exported parcels" (never re-export mid-season)
         - If the recorded snapshot is missing, get_parcels() raises FileNotFoundError
+        - First run 2026-12-09: exported Parcel_20261209 once and recorded it. Built 8 of 9 SAP tables in QA
+          with no errors (tax designation, ComFac, private roads R000 to R210, active trans, BID,
+          commercial, fire, stormwater).
+        - It stopped at transit with ValueError: no "2026 Local Transit" boundary in LND_area_rate_transit.
+          Prod has 6 records (2020, 2021, 2023, 2024 Local Transit, 2024 Local Transit Winter,
+          2025 Local Transit) and no 2026 record.
+        - Fix: new [Transit] section in area_rates.ini. Set both keys at the start of each season.
+            - source: feature class to select the transit boundary from. Blank means the
+              LND_area_rate_transit layer in the SDE workspace being processed.
+            - descrip: exact DESCRIP value. Blank means "{current year} Local Transit".
+            - 2026 Winter: source = T:\work\giss\monthly\202607jul\gallaga\AreaRates\area_rates-main\scratch.gdb\LND_area_rate_transit
+              and descrip = 2026 Local Transit (the July boundary, so December matches what Finance was billed on).
+            - Copy only the [Transit] section into the local area_rates.ini on T:. Do not overwrite the
+              file, so the local export_path is kept.
+        - To rerun transit: in the [AreaRates] features list, comment out everything except
+          LND_area_rate_transit with ';', run area_rates.py, then restore the others.
+        - Expect log lines "Using previously exported parcels", "Transit source: ..." and
+          "Selected N '2026 Local Transit' boundary feature(s)".
+        - Once the right 2026 boundary is in Prod, clear [Transit] source to go back to the SDE layer.
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - PENDING
         - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
           USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
@@ -63,3 +82,11 @@ alter_final_tables.py
         - Run_PrivRd.sql looks for tables LIKE 'SAP_PRIVRD_R___' (e.g. SAP_PRIVRD_R000), but
           private_roads() writes SAP_PrivRd_R000_compare etc.
     7. qc_sql_tables.py is listed above but is not in the repo.
+    8. Transit boundary question for Tristan Marvin (transit GIS specialist): was the 2026 boundary meant to
+       be loaded into Prod, and which boundary should the December run use? Until answered, the Winter run
+       uses the July copy.
+        - The July run (2026-07-08) selected "2026 Local Transit" (SDATE 2026-07-07, SOURCE LIC-PROPMAP,
+          SHAPE_Area 353,433,764.97, SHAPE_Length 1,479,301.07). The copy survives in the July scratch gdb.
+        - Area_Rates_PID_AAN in QA and Prod holds that July load: TAXYEAR 2026, UPDATED 2026-07-08 10:10:33,
+          105,787 M060 rows.
+        - No Prod record matches the July boundary's area.

@@ -134,6 +134,8 @@ WHERE PID = '41556465'
 ;
 
 -- Private Road
+-- Note: SAP_Priv_Road is no longer produced by area_rates.py. Private roads now write per-code tables
+-- SAP_PrivRd_{code}_compare (R000 to R210). Query those instead.
 SELECT * FROM SAP_Priv_Road 
 WHERE PID = '41556465'
 ;
