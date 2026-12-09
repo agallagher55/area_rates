@@ -38,7 +38,7 @@ BEGIN
     WHERE rn = 1;
 
     DELETE FROM SDEADM.AR_PrivRd_pid_R' + RIGHT(@tableName, 3) + '_SAP
-    WHERE arcode IS NULL;
+    WHERE arcode IS NULL OR arcode = '''';
 
     SELECT * FROM SDEADM.AR_PrivRd_pid_R' + RIGHT(@tableName, 3) + '_SAP;';
 

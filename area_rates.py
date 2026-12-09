@@ -200,8 +200,17 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
     noise in a handful of SHAPE_area sums (see known_issues.md).
 
     The combined Frequency result is split into the same per-code
-    SAP_PrivRd_{code} tables Run_PrivRd.sql reads, using cheap
-    non-spatial TableSelect calls instead of repeating the spatial overlay.
+    SAP_PrivRd_{code} tables Run_PrivRd.sql reads, without repeating the
+    spatial overlay.
+
+    Each per-code table must look like the old per-code Identity output: for
+    every PID touching the code, one row with the area inside the code and one
+    row (AREARATE_CODE NULL) with the rest of the parcel's area. Step 1 of the
+    SQL keeps the largest row per PID and deletes NULL codes, so a parcel only
+    gets the code when most of its area is inside it. Splitting with a plain
+    "AREARATE_CODE = code" select dropped the outside rows, so every parcel
+    touching a code polygon by even a sliver was assigned the code (2026
+    Winter run, see known_issues.md).
     """
     logger.info(f"Private Roads Area Rate analysis...")
 
@@ -227,14 +236,61 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
             summary_fields=["SHAPE_area"]
         ).getOutput(0)
 
+        # Total parcel area and area per code for every PID
+        pid_total_area = {}
+        code_pid_area = {}
+
+        with arcpy.da.SearchCursor(frequency_table, ["PID", "AREARATE_CODE", "SHAPE_Area"]) as cursor:
+
+            for pid, code, area in cursor:
+
+                area = area or 0
+                pid_total_area[pid] = pid_total_area.get(pid, 0) + area
+
+                if code:
+                    pid_areas = code_pid_area.setdefault(code, {})
+                    pid_areas[pid] = pid_areas.get(pid, 0) + area
+
+        pid_length = max(len(pid) for pid in pid_total_area if pid) if pid_total_area else 8
+
         for i in range(22):
             area_rate_code = f"R{str(i * 10).zfill(3)}"
 
             logger.info(f"\tSplitting out {area_rate_code}...")
-            arcpy.analysis.TableSelect(
-                in_table=frequency_table,
-                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}"),
-                where_clause=f"AREARATE_CODE = '{area_rate_code}'"
+
+            split_table = arcpy.management.CreateTable(
+                out_path=output_workspace,
+                out_name=f"PrivRd_{area_rate_code}"
+            )[0]
+
+            arcpy.management.AddField(split_table, "PID", "TEXT", field_length=max(pid_length, 8))
+            arcpy.management.AddField(split_table, "AREARATE_CODE", "TEXT", field_length=6)
+            arcpy.management.AddField(split_table, "SHAPE_Area", "DOUBLE")
+
+            pid_areas = code_pid_area.get(area_rate_code, {})
+            majority_count = 0
+
+            with arcpy.da.InsertCursor(split_table, ["PID", "AREARATE_CODE", "SHAPE_Area"]) as cursor:
+
+                for pid, code_area in pid_areas.items():
+
+                    outside_area = pid_total_area[pid] - code_area
+                    cursor.insertRow([pid, area_rate_code, code_area])
+
+                    if outside_area > 0:
+                        cursor.insertRow([pid, None, outside_area])
+
+                    if code_area > outside_area:
+                        majority_count += 1
+
+            logger.info(
+                f"\t\t{len(pid_areas)} PID(s) touch {area_rate_code}, "
+                f"{majority_count} with most of their area inside it"
+            )
+
+            arcpy.conversion.ExportTable(
+                in_table=split_table,
+                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}")
             )
 
 

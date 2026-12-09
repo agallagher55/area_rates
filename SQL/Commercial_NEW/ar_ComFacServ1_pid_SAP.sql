@@ -16,7 +16,7 @@ SELECT
     ) AS subquery
         WHERE rn = 1
         GROUP BY pid
-        HAVING MIN(AREARATE_CODE) IS NOT NULL
+        HAVING NULLIF(MIN(AREARATE_CODE), '') IS NOT NULL
 ;
 
 SELECT * FROM [SDEADM].[AR_COM_NEW_pid_SAP];
