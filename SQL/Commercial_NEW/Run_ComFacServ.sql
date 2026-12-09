@@ -14,7 +14,7 @@ SELECT
             AREARATE_CODE,
             shape_area,
             ROW_NUMBER() OVER (PARTITION BY pid ORDER BY shape_area DESC) AS rn
-        FROM [SDEADM].[SAP_ComFac_new]
+        FROM [SDEADM].[SAP_commercial]
     ) AS subquery
         WHERE rn = 1
         GROUP BY pid

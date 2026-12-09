@@ -200,7 +200,7 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
     noise in a handful of SHAPE_area sums (see known_issues.md).
 
     The combined Frequency result is split into the same per-code
-    SAP_PrivRd_{code}_compare tables the old loop produced, using cheap
+    SAP_PrivRd_{code} tables Run_PrivRd.sql reads, using cheap
     non-spatial TableSelect calls instead of repeating the spatial overlay.
     """
     logger.info(f"Private Roads Area Rate analysis...")
@@ -233,7 +233,7 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
             logger.info(f"\tSplitting out {area_rate_code}...")
             arcpy.analysis.TableSelect(
                 in_table=frequency_table,
-                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}_compare"),
+                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}"),
                 where_clause=f"AREARATE_CODE = '{area_rate_code}'"
             )
 
