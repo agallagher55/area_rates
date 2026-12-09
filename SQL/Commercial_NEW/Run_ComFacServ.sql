@@ -18,7 +18,7 @@ SELECT
     ) AS subquery
         WHERE rn = 1
         GROUP BY pid
-        HAVING MIN(AREARATE_CODE) IS NOT NULL
+        HAVING NULLIF(MIN(AREARATE_CODE), '') IS NOT NULL
 ;
 
 -- AAN SAP
