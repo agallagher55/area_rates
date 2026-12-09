@@ -92,7 +92,7 @@ alter_final_tables.py
             d. Rerun Run_ComFacServ.sql and Run_PrivRd.sql.
             e. Recompare against qc/2026_winter_baseline_m1_r_counts.csv.
         - Transit is still waiting on Tristan.
-    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - NEXT
+    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - DONE for 8 area rates; ComFac and PrivRd to be rerun (see RERUN NEEDED above)
         - Run prepare_sql_scripts.py, then the Run_*.sql files on q21 (GISRW01) except transit, then the
           PrivRd scripts one at a time.
         - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
