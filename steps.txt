@@ -87,7 +87,10 @@ alter_final_tables.py
         - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
           USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
     4. qc_sql_tables.py - PENDING (see open item 7)
-    5. alter_final_tables.py - PENDING (TAXYEAR stays 2026)
+    5. Size the gap for Finance - PENDING. Before alter_final_tables.py replaces anything, record per-code
+       PID and AAN counts for M1% and R% from the current Area_Rates_PID_AAN. Then compare them with the new
+       AR_COM_NEW_FINAL_SAP and AR_PrivRd_FINAL_SAP (see open item 9).
+    6. alter_final_tables.py - PENDING (TAXYEAR stays 2026)
 
     Open items:
     6. RESOLVED (commit 89be3ae): two SQL inputs did not match what area_rates.py writes.
@@ -104,8 +107,20 @@ alter_final_tables.py
         - Area_Rates_PID_AAN in QA and Prod holds that July load: TAXYEAR 2026, UPDATED 2026-07-08 10:10:33,
           105,787 M060 rows.
         - No Prod record matches the July boundary's area.
-    9. Check Prod for stale SQL inputs (GISRW01 on ms-gis-sql-p22, not GISRO01). List create_date from
-       sys.tables for SAP_COMFAC_NEW and SAP_PRIVRD_R___, and for AR_%FINAL_SAP, to see when published results
-       were last built. Confirmed in QA: those SAP tables date from 2023-07-19 (see known_issues.md section 6).
+    9. Stale SQL inputs (see known_issues.md section 6). Confirmed in QA: SAP_COMFAC_NEW and SAP_PRIVRD_R000
+       to R210 are dated 2023-07-19. Every AR_*_FINAL_SAP that alter_final_tables.py loads was rebuilt
+       2026-07-08 10:02 to 10:05 (AR_COM_NEW_FINAL_SAP 10:03:58, AR_PrivRd_FINAL_SAP 10:04:57) from those
+       inputs. Area_Rates_PID_AAN in QA and Prod has UPDATED 2026-07-08 10:10:33, so Prod was very likely
+       loaded from this QA run.
+        - Inferred from matching timestamps: the published July 2026 commercial (M100 to M140) and private
+          roads (R000 to R210) results came from July 2023 overlays. Parcels created since then inside those
+          boundaries are likely missing, and boundary changes since then are not reflected.
+        - AR_FIRE_REDUCED_RATE_FINAL_SAP and AR_FIRE_WORSHIP_EXPT_FINAL_SAP (2023-07-19) and
+          AR_REGTRANS_FINAL_SAP (2024-07-11) are also old, but are in alter_final_tables.py's skip list,
+          so they were not loaded.
+        - Size the gap with step 5.
+        - Lower priority: check Prod on GISRW01 (ms-gis-sql-p22, not GISRO01) with sys.tables create_date for
+          SAP_COMFAC_NEW, SAP_PRIVRD_R___ and AR_%FINAL_SAP. The matching UPDATED timestamp already ties Prod
+          to the QA run.
         - The private roads rerun overwrites the 2023 SAP_PRIVRD_Rxxx tables (SQL Server names are
           case-insensitive). SAP_COMFAC_NEW is no longer read and can be dropped once the season is signed off.
