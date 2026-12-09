@@ -77,13 +77,15 @@ alter_final_tables.py
         - Expect log lines "Using previously exported parcels", "Transit source: ..." and
           "Selected N '2026 Local Transit' boundary feature(s)".
         - Fallback only (not the plan): set [Transit] source to the July scratch copy above.
-        - NEXT ACTION: rerun private roads once in QA. Today's run wrote SAP_PrivRd_R000_compare etc.
-          before the naming fix (commit 89be3ae). private_roads() now writes SAP_PrivRd_{code}
-          (e.g. SAP_PrivRd_R000). Comment out all features in [AreaRates] except LND_area_rate_Priv_Road
-          (it reuses Parcel_20261209), run area_rates.py, then restore the others. The leftover
-          SAP_PrivRd_*_compare tables in QA are not read by anything and can be dropped later.
-          Do this before the SQL step.
-    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - PENDING
+        - Code fixes (89be3ae etc.) are on main via PR #20 (merged 2026-12-09). The user updated area_rates.py
+          and the two SQL/Commercial_NEW files on T:, keeping the local area_rates.ini.
+        - Private roads rerun DONE 2026-12-09, 18:17 to 18:21 (local). It reused Parcel_20261209 with only
+          LND_area_rate_Priv_Road uncommented, split R000 to R210 into SAP_PrivRd_{code}, no errors.
+          The leftover SAP_PrivRd_*_compare tables in QA are not read by anything and can be dropped later.
+        - NEXT: restore the commented features in the local ini, then go to step 3. Transit stays on hold.
+    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - NEXT
+        - Run prepare_sql_scripts.py, then the Run_*.sql files on q21 (GISRW01) except transit, then the
+          PrivRd scripts one at a time.
         - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
           USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
     4. qc_sql_tables.py - PENDING (see open item 7)
