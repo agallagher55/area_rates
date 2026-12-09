@@ -65,11 +65,24 @@ alter_final_tables.py
               and descrip = 2026 Local Transit (the July boundary, so December matches what Finance was billed on).
             - Copy only the [Transit] section into the local area_rates.ini on T:. Do not overwrite the
               file, so the local export_path is kept.
-        - To rerun transit: in the [AreaRates] features list, comment out everything except
-          LND_area_rate_transit with ';', run area_rates.py, then restore the others.
+        - PLAN (2026-12-09): transit is on hold. The user emailed Tristan Marvin asking for a
+          2026 Local Transit record in Prod. The other 8 area rates carry on in the meantime.
+        - Once that record is in Prod:
+            a. Rerun update_non_prod_poly_data.py (copies it to QA).
+            b. Leave [Transit] source blank in the local ini. descrip = 2026 Local Transit, or blank
+               (same thing in 2026).
+            c. Rerun area_rates.py with only LND_area_rate_transit uncommented in the [AreaRates] features
+               list (comment the others out with ';', then restore them after).
+            d. Run Run_Transit.sql.
         - Expect log lines "Using previously exported parcels", "Transit source: ..." and
           "Selected N '2026 Local Transit' boundary feature(s)".
-        - Once the right 2026 boundary is in Prod, clear [Transit] source to go back to the SDE layer.
+        - Fallback only (not the plan): set [Transit] source to the July scratch copy above.
+        - NEXT ACTION: rerun private roads once in QA. Today's run wrote SAP_PrivRd_R000_compare etc.
+          before the naming fix (commit 89be3ae). private_roads() now writes SAP_PrivRd_{code}
+          (e.g. SAP_PrivRd_R000). Comment out all features in [AreaRates] except LND_area_rate_Priv_Road
+          (it reuses Parcel_20261209), run area_rates.py, then restore the others. The leftover
+          SAP_PrivRd_*_compare tables in QA are not read by anything and can be dropped later.
+          Do this before the SQL step.
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - PENDING
         - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
           USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
@@ -77,14 +90,15 @@ alter_final_tables.py
     5. alter_final_tables.py - PENDING (TAXYEAR stays 2026)
 
     Open items:
-    6. Two SQL inputs do not match what area_rates.py writes. Check before running the SQL.
-        - Commercial_NEW/Run_ComFacServ.sql reads SAP_ComFac_new, but area_rates.py writes SAP_commercial.
-        - Run_PrivRd.sql looks for tables LIKE 'SAP_PRIVRD_R___' (e.g. SAP_PRIVRD_R000), but
-          private_roads() writes SAP_PrivRd_R000_compare etc.
+    6. RESOLVED (commit 89be3ae): two SQL inputs did not match what area_rates.py writes.
+        - Commercial_NEW/Run_ComFacServ.sql and ar_ComFacServ1_pid_SAP.sql now read [SDEADM].[SAP_commercial]
+          (was SAP_ComFac_new).
+        - private_roads() now writes SAP_PrivRd_{code} (was SAP_PrivRd_{code}_compare), which Run_PrivRd.sql
+          finds with LIKE 'SAP_PRIVRD_R___' and RIGHT(@tableName, 3). Rerun private roads in QA (see step 2).
     7. qc_sql_tables.py is listed above but is not in the repo.
-    8. Transit boundary question for Tristan Marvin (transit GIS specialist): was the 2026 boundary meant to
-       be loaded into Prod, and which boundary should the December run use? Until answered, the Winter run
-       uses the July copy.
+    8. Transit boundary question for Tristan Marvin (transit GIS specialist): the user has emailed asking
+       for a 2026 Local Transit record in Prod. Transit stays on hold until it exists (see step 2 for the
+       expected path). The July copy is a fallback only.
         - The July run (2026-07-08) selected "2026 Local Transit" (SDATE 2026-07-07, SOURCE LIC-PROPMAP,
           SHAPE_Area 353,433,764.97, SHAPE_Length 1,479,301.07). The copy survives in the July scratch gdb.
         - Area_Rates_PID_AAN in QA and Prod holds that July load: TAXYEAR 2026, UPDATED 2026-07-08 10:10:33,

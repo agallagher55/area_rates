@@ -51,7 +51,7 @@ This freeze is about consistency across a season's run — every `SAP_*` table i
 
 ## 4. Tiny SHAPE_area Noise in Private Roads Results
 
-`private_roads()` used to re-run `Identity_analysis` against the entire parcel fabric once per Area Rate code (22 times), which was slow. It now runs `Identity`/`Frequency` once against all 22 codes at once - the same approach `boundary_parcels()` uses for every other area rate type - then splits the combined result into the same per-code `SAP_PrivRd_{code}_compare` tables using cheap `TableSelect` calls instead of repeating the spatial overlay.
+`private_roads()` used to re-run `Identity_analysis` against the entire parcel fabric once per Area Rate code (22 times), which was slow. It now runs `Identity`/`Frequency` once against all 22 codes at once - the same approach `boundary_parcels()` uses for every other area rate type - then splits the combined result into the same per-code `SAP_PrivRd_{code}` tables (named `SAP_PrivRd_{code}_compare` before commit 89be3ae) using cheap `TableSelect` calls instead of repeating the spatial overlay.
 
 This was verified with `compare_private_roads.py` against the old per-code loop: every PID was assigned to the identical set of Area Rate codes in both versions. A handful of PIDs showed `SHAPE_area` differences of a few hundredths of a unit (on areas ranging from ~1 to ~100,000+ units) and `FREQUENCY` (fragment count) differences of 1-2 extra rows for the same PID/code. Both are expected: running Identity against all 22 codes' boundaries at once introduces extra vertices at shared/adjacent code edges, splitting some parcels into more slivers than the old per-code version did - but `Frequency_analysis` still sums those slivers into the same total area per PID/code either way. Neither is a real discrepancy in the billed area.
 
@@ -60,3 +60,7 @@ This was verified with `compare_private_roads.py` against the old per-code loop:
 `update_non_prod_poly_data.py` empties the QA tables and refills them from Prod. Any QA-only boundary edit (for example a boundary added to QA for testing) is lost the next time it runs. Make boundary changes in Prod, or point `area_rates.py` at another copy with the `[Transit]` setting in `area_rates.ini`.
 
 The geodatabase history for `LND_area_rate_transit` (`LND_area_rate_transit_H`) has not been recording since October 2023. QA and Prod are identical and stop there. It has no rows for the 2024 and 2025 records or for the QA delete/append on 2026-12-09, so it can't show where the 2026 transit boundary went.
+
+## 6. Possible Stale Inputs in Previous Seasons (Private Roads, Commercial)
+
+Before commit 89be3ae, `Run_PrivRd.sql` only read tables named `SAP_PRIVRD_Rxxx`, and the Commercial_NEW SQL only read `SAP_ComFac_new`. `area_rates.py` wrote `SAP_PrivRd_{code}_compare` and `SAP_commercial`, so neither SQL input matched. If tables with the old names existed from an older run or were made by hand, previous seasons' private roads and commercial results may have been built from stale inputs. This is unconfirmed. To check, list the `create_date` of those tables in Prod (`sys.tables`).
