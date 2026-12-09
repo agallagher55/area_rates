@@ -70,6 +70,13 @@ AREA_RATE_FEATURES = sorted([
 # Dated parcel snapshot recorded from a previous run, if any (see get_parcels()).
 PARCEL_EXPORT_PATH = _config.get("Parcels", "export_path", fallback="").strip()
 
+# Transit boundary for this season (see [Transit] in area_rates.ini).
+# source: feature class to select the boundary from. Blank means the
+#   LND_area_rate_transit layer in the SDE workspace being processed.
+# descrip: exact DESCRIP value of the boundary to use. Blank means "{YEAR} Local Transit".
+TRANSIT_SOURCE = _config.get("Transit", "source", fallback="").strip()
+TRANSIT_DESCRIP = _config.get("Transit", "descrip", fallback="").strip() or f"{YEAR} Local Transit"
+
 
 def save_parcel_export_path(export_path):
     """Record the dated parcel snapshot path in area_rates.ini so future runs reuse it."""
@@ -105,7 +112,17 @@ def get_parcels(local_workspace):
     :return: path to the dated parcel snapshot feature class
     """
 
-    if PARCEL_EXPORT_PATH and arcpy.Exists(PARCEL_EXPORT_PATH):
+    if PARCEL_EXPORT_PATH:
+
+        # A recorded snapshot must never be silently replaced with today's parcels:
+        # every run in the season has to use the exact same parcels
+        if not arcpy.Exists(PARCEL_EXPORT_PATH):
+            raise FileNotFoundError(
+                f"Recorded parcel snapshot not found: {PARCEL_EXPORT_PATH}. "
+                f"Check the path is reachable (e.g. T: is mapped). Only clear export_path "
+                f"in {CONFIG_PATH} if you intend to export new parcels."
+            )
+
         logger.info(f"Using previously exported parcels: {PARCEL_EXPORT_PATH}")
         return PARCEL_EXPORT_PATH
 
@@ -183,7 +200,7 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
     noise in a handful of SHAPE_area sums (see known_issues.md).
 
     The combined Frequency result is split into the same per-code
-    SAP_PrivRd_{code}_compare tables the old loop produced, using cheap
+    SAP_PrivRd_{code} tables Run_PrivRd.sql reads, using cheap
     non-spatial TableSelect calls instead of repeating the spatial overlay.
     """
     logger.info(f"Private Roads Area Rate analysis...")
@@ -216,7 +233,7 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
             logger.info(f"\tSplitting out {area_rate_code}...")
             arcpy.analysis.TableSelect(
                 in_table=frequency_table,
-                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}_compare"),
+                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}"),
                 where_clause=f"AREARATE_CODE = '{area_rate_code}'"
             )
 
@@ -291,21 +308,32 @@ if __name__ == "__main__":
                     continue
 
                 elif feature_name == "LND_area_rate_transit":
+                    transit_source = TRANSIT_SOURCE or feature_name
+
+                    if TRANSIT_SOURCE and not arcpy.Exists(TRANSIT_SOURCE):
+                        raise FileNotFoundError(
+                            f"Transit source not found: {TRANSIT_SOURCE}. "
+                            f"Check [Transit] source in {CONFIG_PATH}."
+                        )
+
+                    logger.info(f"\tTransit source: {transit_source}")
+                    logger.info(f"\tTransit boundary: DESCRIP = '{TRANSIT_DESCRIP}'")
+
                     feature = arcpy.Select_analysis(
-                        in_features=feature_name,
+                        in_features=transit_source,
                         out_feature_class=os.path.join(local_workspace, feature_name),
-                        where_clause=f"DESCRIP LIKE '{YEAR} Local Transit'"
+                        where_clause=f"DESCRIP = '{TRANSIT_DESCRIP}'"
                     )[0]
 
                     transit_count = int(arcpy.management.GetCount(feature)[0])
 
                     if transit_count == 0:
                         raise ValueError(
-                            f"No '{YEAR} Local Transit' boundary found in {feature_name}. "
-                            f"Confirm this year's transit boundary is loaded before rerunning."
+                            f"No '{TRANSIT_DESCRIP}' boundary found in {transit_source}. "
+                            f"Check [Transit] in {CONFIG_PATH}."
                         )
 
-                    logger.info(f"\tSelected {transit_count} '{YEAR} Local Transit' boundary feature(s)")
+                    logger.info(f"\tSelected {transit_count} '{TRANSIT_DESCRIP}' boundary feature(s)")
 
                 try:
                     # Create AR_XXX tables through overlay analysis
