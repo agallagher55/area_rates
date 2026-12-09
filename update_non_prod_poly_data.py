@@ -75,7 +75,7 @@ if __name__ == "__main__":
     )
     logger = logging.getLogger(__name__)
 
-    features = get_default_features(year='2025')
+    features = get_default_features(year=YEAR)
     update_polygons(
         features,
         update_sde=QA_SDE,

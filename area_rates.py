@@ -286,6 +286,10 @@ if __name__ == "__main__":
                 if feature_name == "LND_area_rate_Priv_Road":
                     private_roads(sde_workspace, local_workspace, parcel_polygons)
 
+                    # private_roads() writes its own SAP_PrivRd_{code} tables, so skip the
+                    # generic overlay below (it used to also build an unused SAP_Priv_Road)
+                    continue
+
                 elif feature_name == "LND_area_rate_transit":
                     feature = arcpy.Select_analysis(
                         in_features=feature_name,
@@ -293,7 +297,15 @@ if __name__ == "__main__":
                         where_clause=f"DESCRIP LIKE '{YEAR} Local Transit'"
                     )[0]
 
-                    # TODO: Make sure this is a valid year -- make sure a boundary is selected
+                    transit_count = int(arcpy.management.GetCount(feature)[0])
+
+                    if transit_count == 0:
+                        raise ValueError(
+                            f"No '{YEAR} Local Transit' boundary found in {feature_name}. "
+                            f"Confirm this year's transit boundary is loaded before rerunning."
+                        )
+
+                    logger.info(f"\tSelected {transit_count} '{YEAR} Local Transit' boundary feature(s)")
 
                 try:
                     # Create AR_XXX tables through overlay analysis
