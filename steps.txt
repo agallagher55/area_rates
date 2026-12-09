@@ -104,3 +104,8 @@ alter_final_tables.py
         - Area_Rates_PID_AAN in QA and Prod holds that July load: TAXYEAR 2026, UPDATED 2026-07-08 10:10:33,
           105,787 M060 rows.
         - No Prod record matches the July boundary's area.
+    9. Check Prod for stale SQL inputs (GISRW01 on ms-gis-sql-p22, not GISRO01). List create_date from
+       sys.tables for SAP_COMFAC_NEW and SAP_PRIVRD_R___, and for AR_%FINAL_SAP, to see when published results
+       were last built. Confirmed in QA: those SAP tables date from 2023-07-19 (see known_issues.md section 6).
+        - The private roads rerun overwrites the 2023 SAP_PRIVRD_Rxxx tables (SQL Server names are
+          case-insensitive). SAP_COMFAC_NEW is no longer read and can be dropped once the season is signed off.
