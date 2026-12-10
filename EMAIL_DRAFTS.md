@@ -8,9 +8,10 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 ## 2026-12-10: Winter 2026 area rates, QA status and changes (to Josh Ivey)
 
 **To:** Josh Ivey (Finance)
-**Cc:** Revenue contact (TBC), Tristan Marvin (transit item)
+**Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
 **Status:** Draft, not sent
-**Before sending:** confirm transit status with Tristan; optionally spot check 40056350 and 41252198 in Pro.
+**Before sending:** check whether Marcela has loaded the 2026 transit boundary yet (Tristan replied Dec 9 that he'd touch base with her and load it); optionally spot check 40056350 and 41252198 in Pro.
+**Send as:** a reply on the "RE: Assessment Roll" thread.
 
 **Subject:** Winter 2026 area rates: QA status ahead of Dec 18
 
@@ -21,7 +22,7 @@ A quick update on the Winter 2026 area rate run in QA, ahead of your test on the
 **Where things stand**
 
 - Eight of the nine area rates are built in QA from the December parcel data: BID, ComFac, Active Transportation, Fire, Tax Designation, Commercial, Stormwater, and Private Roads.
-- Transit is waiting on the 2026 Local Transit boundary, which Tristan is adding. Once it is in, I'll run transit and load everything into the QA table together. I'll confirm when QA is ready for you to call.
+- Transit is waiting on the 2026 Local Transit boundary, which Tristan and Marcela are loading. Once it is in, I'll run transit and load everything into the QA table together. I'll confirm when QA is ready for you to call.
 
 **Changes you will notice**
 
@@ -49,6 +50,6 @@ The Commercial increase is mostly new and changed parcels since 2023. Private Ro
 I can send the full property and account lists for any of these if that helps your review.
 
 Thanks,
-[Name]
+Alex
 
 ---
