@@ -68,6 +68,11 @@ and load it.
 
 ## Immediate next steps
 
+0. **Blank-code check on the other finals (2026-12-10).** `Run_Taxdes.sql`, `Run_ActiveTrans.sql`,
+   `Run_Stormwater.sql` (and `ar_Transit1_pid_SAP.sql`) had the same NULL-only test that let blank codes
+   through in commercial. Fixed in the repo. Run the blank-code query over all `AR_*_FINAL_SAP` tables; if
+   any of those three show blank rows, copy the fixed SQL to T: and rerun just those scripts.
+   (`SQL/ComFacServ` is a different area rate, ComFac, reading `SAP_ComFac_SERV`, and already deletes blank codes.)
 1. **Wait for the transit boundary.** Check with Tristan or Marcela that a record with
    `DESCRIP = '2026 Local Transit'` (exact text) is in Prod `LND_area_rate_transit`. If they use other
    wording, change `descrip` in the local `area_rates.ini` to match.

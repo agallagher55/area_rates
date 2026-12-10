@@ -31,7 +31,7 @@ BEGIN TRY
                    ROW_NUMBER() OVER (PARTITION BY t1.pid ORDER BY t1.shape_area DESC) AS rn
             FROM ' + @tableName2 + ' t1
         ) AS t2
-        WHERE t2.rn = 1 AND t2.AREARATE_CODE IS NOT NULL
+        WHERE t2.rn = 1 AND NULLIF(t2.AREARATE_CODE, '''') IS NOT NULL
         GROUP BY t2.pid;';
     EXEC sp_executesql @sql;
     PRINT 'Created table: ' + @tableName1;
