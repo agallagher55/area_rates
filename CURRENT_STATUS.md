@@ -10,7 +10,7 @@ for background on the problems found this season see `known_issues.md` (sections
 ## The ask
 
 Josh Ivey (Finance) gets the PVSC roll around Dec 15 and wants to call GIS from the QA test client
-on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`ms-gis-sql-q21`, `GISRW01`; Prod is `ms-gis-sql-p21`).
+on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`ms-gis-sql-q21`, `GISRW01`; Prod RW is `ms-gis-sql-p21`, Prod RO is `ms-gis-sql-p22`).
 
 ## Where we are
 

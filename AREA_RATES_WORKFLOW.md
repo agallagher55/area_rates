@@ -119,7 +119,7 @@ Creates tables in SDE (`AR_{Area Rate}_FINAL_SAP`).
 
 *Run steps from a command prompt: cd into the script directory, launch sqlplus, connect as `sdeadm@'msgisorap201:1504/GISRWP01'`, then run `@script_name.sql` for each script.*
 
-*Note (2026): the scripts now run against SQL Server (QA: ms-gis-sql-q21, Prod: ms-gis-sql-p21, database GISRW01), not Oracle. The sqlplus text above is the old process and is kept for reference. Connect SSMS to the right server before running each Run_*.sql.*
+*Note (2026): the scripts now run against SQL Server (QA: ms-gis-sql-q21, Prod RW: ms-gis-sql-p21, database GISRW01; Prod RO: ms-gis-sql-p22, GISRO01), not Oracle. The sqlplus text above is the old process and is kept for reference. Connect SSMS to the right server before running each Run_*.sql.*
 
 - [ ] Make a copy of the previous year's working folder for this year's analysis.
 - [ ] Modify the SQL scripts to account for any area rate code changes.
