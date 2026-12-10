@@ -10,7 +10,7 @@ for background on the problems found this season see `known_issues.md` (sections
 ## The ask
 
 Josh Ivey (Finance) gets the PVSC roll around Dec 15 and wants to call GIS from the QA test client
-on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`ms-gis-sql-q21`, `GISRW01`).
+on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`ms-gis-sql-q21`, `GISRW01`; Prod is `ms-gis-sql-p21`).
 
 ## Where we are
 
@@ -72,7 +72,7 @@ and load it.
    `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` had the same
    NULL-only test that let blanks into commercial; fixed in the repo for future runs, no rerun needed now.
    (`SQL/ComFacServ` is the ComFac area rate, not commercial; it already deletes blank codes.)
-1. **Wait for the transit boundary.** Checked 2026-12-10: not in Prod yet. Follow-up to Tristan and Marcela drafted in `EMAIL_DRAFTS.md` (asks for it by Dec 15). Check with Tristan or Marcela that a record with
+1. **Wait for the transit boundary.** DONE 2026-12-10: Tristan posted it. Prod (`ms-gis-sql-p21`) Default has OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10, 353,433,767 m² (same as the July boundary). It shows in `_evw` only (not yet compressed to base), which is fine. Not in QA, so run step 2. Check with Tristan or Marcela that a record with
    `DESCRIP = '2026 Local Transit'` (exact text) is in Prod `LND_area_rate_transit`. If they use other
    wording, change `descrip` in the local `area_rates.ini` to match.
 2. **Copy it to QA:** rerun `update_non_prod_poly_data.py`. Note this wipes any QA-only edits to the boundary layers.
