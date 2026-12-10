@@ -72,7 +72,7 @@ and load it.
    `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` had the same
    NULL-only test that let blanks into commercial; fixed in the repo for future runs, no rerun needed now.
    (`SQL/ComFacServ` is the ComFac area rate, not commercial; it already deletes blank codes.)
-1. **Wait for the transit boundary.** Check with Tristan or Marcela that a record with
+1. **Wait for the transit boundary.** Checked 2026-12-10: not in Prod yet. Follow-up to Tristan and Marcela drafted in `EMAIL_DRAFTS.md` (asks for it by Dec 15). Check with Tristan or Marcela that a record with
    `DESCRIP = '2026 Local Transit'` (exact text) is in Prod `LND_area_rate_transit`. If they use other
    wording, change `descrip` in the local `area_rates.ini` to match.
 2. **Copy it to QA:** rerun `update_non_prod_poly_data.py`. Note this wipes any QA-only edits to the boundary layers.

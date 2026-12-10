@@ -5,6 +5,30 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 ---
 
+## 2026-12-10: 2026 Local Transit boundary follow-up (to Tristan Marvin, Marcela)
+
+**To:** Tristan Marvin
+**Cc:** Marcela (surname TBC)
+**Status:** Draft, not sent
+**Send as:** a reply on Tristan's Dec 9 "RE: Assessment Roll" message.
+
+**Subject:** RE: Assessment Roll
+
+Hi Tristan,
+
+Thanks for checking with Marcela. Just following up on the 2026 transit area. Everything else for Josh's Dec 18 test is built in QA, so transit is the last piece.
+
+A few details that would help:
+
+- It needs to be a record in Prod `SDEADM.LND_area_rate_transit` with DESCRIP set to exactly **2026 Local Transit**, since that is what the area rate script selects on. If you'd prefer different wording, let me know and I'll match it.
+- For reference, the July run used a "2026 Local Transit" boundary (SDATE 2026-07-07, source LIC-PROPMAP, about 353.4 km²) that never made it into Prod. I still have a copy if it's useful as a starting point, or if the boundary hasn't changed since July.
+- If it can be in Prod by **Monday, Dec 15**, that leaves time to run transit, load QA and check it before the 18th.
+
+Thanks,
+Alex
+
+---
+
 ## 2026-12-10: Winter 2026 area rates, QA status and changes (to Josh Ivey)
 
 **To:** Josh Ivey (Finance)
