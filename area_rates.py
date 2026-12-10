@@ -288,9 +288,25 @@ def private_roads(sde_workspace, output_workspace, parcel_polygons):
                 f"{majority_count} with most of their area inside it"
             )
 
+            sde_table = os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}")
+
+            # Delete first so a lock on the old table fails here with a clear message,
+            # rather than as a generic "Cannot create output" from ExportTable
+            if arcpy.Exists(sde_table):
+
+                try:
+                    arcpy.management.Delete(sde_table)
+
+                except arcpy.ExecuteError:
+                    logger.error(
+                        f"Could not delete {sde_table}. It is probably locked: close any ArcGIS Pro "
+                        f"map or SSMS session using it, then rerun."
+                    )
+                    raise
+
             arcpy.conversion.ExportTable(
                 in_table=split_table,
-                out_table=os.path.join(sde_workspace, f"SAP_PrivRd_{area_rate_code}")
+                out_table=sde_table
             )
 
 
