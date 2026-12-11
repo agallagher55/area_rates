@@ -78,7 +78,10 @@ in QA, run transit, then load.
    - 2026-12-10 afternoon: Tristan saw a slight misalignment between the new LTAR boundary and last year's
      properties. On 2026-12-11 he found the new boundary matches the current `LND_parcels` (the parcels had
      changed), so it is fine for the overlay. He reloaded the new boundary and posted it to Prod and QA.
-   - Because he reloaded it, the Prod OBJECTID, SDATE and area above may have changed. Recheck them in the query below.
+   - Checked 2026-12-11 (query below): QA q21 has one row, OBJECTID 838, `[2026 Local Transit]`, SDATE 2026-12-11,
+     353,433,767.078 m². Prod p21 still shows OBJECTID 825, SDATE 2026-12-10, with the same area to the
+     millimetre. The identical area means the shape is unchanged or was only moved (a move keeps the area), so
+     compare shape fingerprints (point count, perimeter, extent) on both servers before relying on Prod.
 2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
    copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
    roll links than the other 8 area rates. Tristan has posted to QA, so this fallback is no longer needed.
