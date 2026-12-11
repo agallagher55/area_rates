@@ -14,14 +14,14 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Transit unblocked.** Eight of nine area rates are built in QA. Tristan confirmed on 2026-12-11 at 9:26 AM
+**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); only the transit SQL and the load remain. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Next: run transit only, then load.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). Next: restore the local ini feature list, run `Run_Transit.sql`, then load.
 
 | Step (steps.txt) | Status |
 |---|---|
 | 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly (confirmed 2026-12-11). |
-| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 8 of 9. Transit-only run pending (boundary confirmed in QA 2026-12-11). |
+| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 9 of 9. Transit-only run DONE 2026-12-11 (09:48 to 09:50), output in QA `SAP_transit`. |
 | 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 8 of 9. `Run_Transit.sql` pending. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
@@ -95,9 +95,11 @@ Prod (2026-12-11). Next: run transit only, then load.
    FROM SDEADM.LND_area_rate_transit_evw
    WHERE DESCRIP LIKE '%2026%';
    ```
-3. **Run transit only:** in the local `area_rates.ini`, comment out every feature except
-   `LND_area_rate_transit` with `;`, run `area_rates.py`, then restore the list. Expect
-   "Using previously exported parcels" and "Selected N '2026 Local Transit' boundary feature(s)".
+3. **Transit only run: DONE 2026-12-11 (09:48 to 09:50)** against QA (`qa_RW_sdeadm.sde`). Log: "Using previously exported
+   parcels: ...scratch.gdb\Parcel_20261209" (same snapshot as the other 8), only `LND_area_rate_transit` processed (1/1),
+   "Selected 1 '2026 Local Transit' boundary feature(s)", output exported to QA `SAP_transit`. Row count of
+   `SAP_transit` is pending. **Still to do: restore the feature list in the local `area_rates.ini`** (all features
+   except transit are currently commented out).
 4. **Run `Run_Transit.sql`** in SSMS on q21 `GISRW01`, then compare against the July table (M060 had 105,787 rows):
 
    ```sql
@@ -152,7 +154,7 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
         - Note: the whole LND_area_rate_transit table is copied. The year in get_default_features() is not
           applied as a filter. area_rates.py selects the transit boundary using the [Transit] section of
           area_rates.ini (see step 2) and stops with a ValueError if no boundary matches.
-    2. area_rates.py - DONE for 8 of 9 (transit pending). See CURRENT_STATUS.md for the live next steps.
+    2. area_rates.py - DONE for 9 of 9 (transit run 2026-12-11). See CURRENT_STATUS.md for the live next steps.
         - First run of the season: log line "Exporting dated parcel snapshot"
         - Later runs: log line "Using previously exported parcels" (never re-export mid-season)
         - If the recorded snapshot is missing, get_parcels() raises FileNotFoundError
@@ -168,8 +170,9 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
           2026-12-10, 353,433,767 m2, same as the July boundary). Reloaded and posted to Prod and QA by 2026-12-11
           (QA OBJECTID 838, Prod 825, identical shape).
           Do NOT rerun update_non_prod_poly_data.py for it (it would refresh QA LINNS and parcels mid-season).
-          Next: run area_rates.py with only LND_area_rate_transit uncommented in the local ini,
-          then restore the list. Expect "Selected 1 '2026 Local Transit' boundary feature(s)".
+          Transit-only run DONE 2026-12-11 09:48 to 09:50 (QA, only LND_area_rate_transit uncommented):
+          reused Parcel_20261209, "Selected 1 '2026 Local Transit' boundary feature(s)", exported to QA SAP_transit.
+          Next: restore the local ini feature list.
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 8 of 9
         - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
         - Run_Transit.sql pending (after step 2 transit).
