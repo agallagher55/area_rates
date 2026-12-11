@@ -14,9 +14,9 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); the transit pair check is done too; only the load remains. Tristan confirmed on 2026-12-11 at 9:26 AM
+**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); the transit pair check is done too. The QA load is DONE (2026-12-11 10:01 to 10:03); the post-load SQL check, the service check and the emails remain. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. Both pre-load steps done (July backup, `*_FINAL_SAP` list). Next: `alter_final_tables.py` (QA only), expecting 730,452 rows.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. `alter_final_tables.py` DONE 2026-12-11 10:01 to 10:03 (QA only, exit code 0): all 9 tables imported, 730,452 rows appended to the QA `web_RO.gdb` table (matches expected). Next: SQL post-load check on `Area_Rates_PID_AAN`, then the QA service check, then the emails to Josh.
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -25,7 +25,7 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
 | 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 9 of 9. `Run_Transit.sql` DONE 2026-12-11 09:54 (QA q21 GISRW01), 105,880 final rows. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
-| 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | Ready to run (transit reviewed 2026-12-11). Do the two pre-load steps first (item 5). QA_SDE and QA `web_RO.gdb` only. |
+| 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. SQL post-load check pending. |
 | Email to Josh | Drafted in `EMAIL_DRAFTS.md`, not sent. |
 
 ## Key settings (local copy on T:)
@@ -147,14 +147,17 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
 
    **Script change (cc864be):** `alter_final_tables.py` now copies `Area_Rates_PID_AAN` to a dated table
    `Area_Rates_PID_AAN_bak_YYYYMMDD` before truncating, checks the row count matches (errors and does not truncate
-   if not), and keeps an existing same-day backup on a rerun. This season the manual
-   `Area_Rates_PID_AAN_July2026_bak` was already made, so running the updated script on 2026-12-11 will also
-   create `Area_Rates_PID_AAN_bak_20261211` (a duplicate of July). Either is fine as the baseline. The local T:
-   copy of `alter_final_tables.py` does not have this change until it is copied from the repo.
+   if not), and keeps an existing same-day backup on a rerun. The local T:
+   copy of `alter_final_tables.py` does not have this change until it is copied from the repo. This season's
+   load ran from the T: copy without it, so no dated backup was made: only the manual
+   `Area_Rates_PID_AAN_July2026_bak` (724,558 rows) exists and is the July baseline.
 
-   **Next:** run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb` only). Then confirm `Area_Rates_PID_AAN`
-   totals 730,452 rows with no blank `AREARATE_CODE` rows (rerun the per-code counts), and that the QA
-   `web_RO.gdb` table matches.
+   **Load: DONE 2026-12-11 10:01 to 10:03** on QA only (`qa_RW_sdeadm.sde` and
+   `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. All 9 expected tables imported (BID,
+   COM_FAC_SERV, COM_NEW, FIRE, PRIVRD, STORMWATER, TAXDES, TRANSIT, ACTIVE_TRANS). The QA `web_RO.gdb`
+   `Area_Rates_PID_AAN` table got 730,452 rows appended, matching the expected total; no lock problem.
+   **Still to do:** SQL post-load check on `Area_Rates_PID_AAN` (per-code counts, total of 730,452, no blank
+   `AREARATE_CODE` rows, TAXYEAR).
 6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
 7. **Send the email to Josh** from `EMAIL_DRAFTS.md` as a reply on the "RE: Assessment Roll" thread,
    updating the transit line first. Target: well before Dec 18.
@@ -172,8 +175,7 @@ valid, still has access to the service in QA and Prod, and that the service and 
 
 - Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
-- After Finance signs off, drop the QA backups `SDEADM.Area_Rates_PID_AAN_July2026_bak` and, if created,
-  `Area_Rates_PID_AAN_bak_20261211` (keep them until then: they are the July baseline).
+- After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
 - Prod promotion follows the usual process after Finance signs off on QA.
 
@@ -224,8 +226,8 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
     5. Size the gap for Finance - DONE. qc/2026_winter_baseline_m1_r_counts.csv and
        qc/2026_winter_m1_r_comparison.csv. Commercial +4,737 PIDs, private roads +10 PIDs
        (22 dropped from R120/R140/R180, listed in EMAIL_DRAFTS.md for Finance to confirm).
-    6. alter_final_tables.py - PENDING until transit is done (TAXYEAR stays 2026). Then check the QA
-       Area_Rate_Overlay_Result service and send the email to Josh (EMAIL_DRAFTS.md).
+    6. alter_final_tables.py - DONE 2026-12-11 10:01 to 10:03 (QA only, TAXYEAR stays 2026). Pending: SQL post-load
+       check, then check the QA Area_Rate_Overlay_Result service and send the email to Josh (EMAIL_DRAFTS.md).
 
     Open items:
     6. RESOLVED (commit 89be3ae): two SQL inputs did not match what area_rates.py writes.
