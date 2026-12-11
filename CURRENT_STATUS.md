@@ -64,6 +64,10 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
   41550351). Spot check PASSED: 41523044 is a new lot (`LND_parcel_polygon` SDATE 2026-12-02, source LIC-PROPMAP,
   19,398.9 m²) inside the R060 polygon (River Bend Rd & River Court Homeowners Association), and the QA
   `web_RO.gdb` table returns M140, R060, M030 for it.
+  Optional check on 40794372 (an older-series PID among the R200 gains): DONE 2026-12-11, no issue. It is an
+  existing PID whose parcel was reshaped (`LND_parcel_polygon` SDATE 2026-12-02, LIC-PROPMAP, 20,269.6 m²), sits
+  fully inside the R200 polygon (Shag End Lot Owners Association) alongside neighbouring R200 lots, has a new
+  AAN 11149847, and the QA `web_RO.gdb` table returns A090, M140, R200, M030. A legitimate gain.
 
 ## Fixes made this run (all on main or the working branch)
 
@@ -189,8 +193,6 @@ valid, still has access to the service in QA and Prod, and that the service and 
 ## Optional / later
 
 - Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
-- Optional, not blocking: look in Pro at 40794372. It is an older-series PID among the R200 gains, so it may be a
-  reshaped or re-coded parcel rather than a new lot.
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
 - After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
