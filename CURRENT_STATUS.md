@@ -14,9 +14,9 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); only the comparison check and the load remain. Tristan confirmed on 2026-12-11 at 9:26 AM
+**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); only the added/dropped pair check and the load remain. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Next: run the comparison query, then load.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Next: check added/dropped PID-AAN pairs against July, then load.
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -47,7 +47,9 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
 | Commercial, AANs | 164,014 | 168,710 | +4,696 |
 | Private roads R000 to R210, PIDs | 959 | 969 | +10 |
 | Private roads, AANs | 947 | 960 | +13 |
-| Transit M060, rows (`AR_TRANSIT_FINAL_SAP`) | 105,787 | 105,880 | +93 (+0.09%) |
+| Transit M060, PIDs (`AR_TRANSIT_FINAL_SAP`) | 105,675 | 105,776 | +101 |
+| Transit M060, AANs | 104,754 | 104,851 | +97 |
+| Transit M060, rows | 105,787 | 105,880 | +93 (+0.09%) |
 
 - The July 2026 commercial and private roads results were (inferred from table dates) built from
   2023 `SAP_*` inputs. This run corrects that.
@@ -105,8 +107,12 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
    `AR_TRANSIT_pid_SAP` 98,542 PIDs; `AR_TRANSIT_AAN_SAP` 98,630 rows, 6,632 blank-AAN/blank-code rows deleted,
    leaving 91,998; condo common parcels 14,318 rows, 436 deleted, leaving 13,882 condo AAN rows;
    `AR_TRANSIT_FINAL_SAP` = 91,998 + 13,882 = 105,880 rows vs July M060 105,787 (+93, +0.09%).
-   **Still to do:** run the comparison query below for distinct PID/AAN counts and the blank-`ARCODE` check
-   (not yet run), compared against the July table (M060 had 105,787 rows):
+   **Comparison query: DONE 2026-12-11.** `AR_TRANSIT_FINAL_SAP` M060: 105,776 PIDs, 104,851 AANs, 105,880 rows.
+   July M060: 105,675 PIDs, 104,754 AANs, 105,787 rows. Change +101 PIDs, +97 AANs, +93 rows. Only M060 is
+   present and there are no blank `ARCODE` rows. 6,315 PIDs in `AR_TRANSIT_pid_SAP` have no account row and are
+   not condo common parcels (likely roads, parks, water lots and other unassessed land; the script removes
+   these every run). **Still to do:** check the added/dropped PID-AAN pairs against July before the load.
+   Query used (July M060 had 105,787 rows):
 
    ```sql
    USE [GISRW01];
@@ -181,7 +187,7 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
           Next: restore the local ini feature list.
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 9 of 9
         - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
-        - Run_Transit.sql DONE 2026-12-11 09:54 (see CURRENT_STATUS.md for row counts). Comparison query pending.
+        - Run_Transit.sql DONE 2026-12-11 09:54 (see CURRENT_STATUS.md for row counts). Comparison query DONE (see CURRENT_STATUS.md); added/dropped pair check pending.
         - Servers: QA ms-gis-sql-q21 (GISRW01). Prod RW ms-gis-sql-p21 (GISRW01). Prod RO ms-gis-sql-p22 (GISRO01).
           Check which server SSMS is connected to before running USE [GISRW01];.
     4. qc_sql_tables.py - NOT IN REPO (open item 7). Manual count and blank-code queries used instead
