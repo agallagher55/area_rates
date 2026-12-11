@@ -14,12 +14,13 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Waiting on transit in QA.** Eight of nine area rates are built in QA. The 2026 Local Transit boundary
-is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
+**Transit unblocked.** Eight of nine area rates are built in QA. Tristan confirmed on 2026-12-11 at 9:26 AM
+that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Next: confirm the boundary
+in QA, run transit, then load.
 
 | Step (steps.txt) | Status |
 |---|---|
-| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. Rerun once transit is in Prod. |
+| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly. |
 | 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 8 of 9. Transit pending. |
 | 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 8 of 9. `Run_Transit.sql` pending. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
@@ -71,15 +72,19 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
    `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` had the same
    NULL-only test that let blanks into commercial; fixed in the repo for future runs, no rerun needed now.
    (`SQL/ComFacServ` is the ComFac area rate, not commercial; it already deletes blank codes.)
-1. **Transit boundary: in Prod, being posted to QA.**
-   - Prod RW (`ms-gis-sql-p21`) Default has OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10,
-     353,433,767 m² (same as the July boundary). It shows in `_evw` only (not yet compressed to base), which is fine.
-   - 2026-12-10, 3:19 PM: it was not in QA yet. Tristan said he is posting it to QA himself.
+1. **Transit boundary: DONE in Prod and QA (Tristan, 2026-12-11, 9:26 AM).**
+   - 2026-12-10: Prod RW (`ms-gis-sql-p21`) Default had OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10,
+     353,433,767 m² (same as the July boundary), in `_evw` only (not yet compressed to base).
+   - 2026-12-10 afternoon: Tristan saw a slight misalignment between the new LTAR boundary and last year's
+     properties. On 2026-12-11 he found the new boundary matches the current `LND_parcels` (the parcels had
+     changed), so it is fine for the overlay. He reloaded the new boundary and posted it to Prod and QA.
+   - Because he reloaded it, the Prod OBJECTID, SDATE and area above may have changed. Recheck them in the query below.
 2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
    copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
-   roll links than the other 8 area rates. Only fall back to it if Tristan can't post to QA.
-   Once he says it's posted, confirm on QA q21 (expect one row, `[2026 Local Transit]`, ~353,433,767 m²;
-   the OBJECTID will differ from Prod's 825):
+   roll links than the other 8 area rates. Tristan has posted to QA, so this fallback is no longer needed.
+   Confirm on QA q21 (expect one row, `[2026 Local Transit]`; the area should match Prod's after his reload, and
+   may differ slightly from the July 353,433,767 m²; the OBJECTID will differ from Prod's). If QA shows more
+   than one 2026 row, ask Tristan which one is current before running:
 
    ```sql
    USE [GISRW01];
@@ -110,6 +115,15 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
 6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
 7. **Send the email to Josh** from `EMAIL_DRAFTS.md` as a reply on the "RE: Assessment Roll" thread,
    updating the transit line first. Target: well before Dec 18.
+
+## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
+
+Josh asked for the "GIS authenticator" to be turned on, with connectivity verified from QA and Live TRM to
+GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma). Since last season the
+overlay service is secured in Portal and the vendor gets a token with a service account, so nothing should
+need changing on the GIS side. Reply drafted in chat (not yet in `EMAIL_DRAFTS.md`): confirm no changes and ask
+Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
+valid, still has access to the service in QA and Prod, and that the service and token URLs are unchanged.
 
 ## Optional / later
 
