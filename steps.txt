@@ -95,7 +95,7 @@ alter_final_tables.py
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - DONE for 8 area rates; ComFac and PrivRd to be rerun (see RERUN NEEDED above)
         - Run prepare_sql_scripts.py, then the Run_*.sql files on q21 (GISRW01) except transit, then the
           PrivRd scripts one at a time.
-        - QA server is ms-gis-sql-q21, Prod is ms-gis-sql-p22. Both databases are named GISRW01, so
+        - QA server is ms-gis-sql-q21, Prod RW is ms-gis-sql-p21 (Prod RO is ms-gis-sql-p22, GISRO01). Both databases are named GISRW01, so
           USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
     4. qc_sql_tables.py - PENDING (see open item 7)
     5. Size the gap for Finance - PENDING. Before alter_final_tables.py replaces anything, record per-code
@@ -130,7 +130,7 @@ alter_final_tables.py
           AR_REGTRANS_FINAL_SAP (2024-07-11) are also old, but are in alter_final_tables.py's skip list,
           so they were not loaded.
         - Size the gap with step 5.
-        - Lower priority: check Prod on GISRW01 (ms-gis-sql-p22, not GISRO01) with sys.tables create_date for
+        - Lower priority: check Prod on GISRW01 (ms-gis-sql-p21, not GISRO01) with sys.tables create_date for
           SAP_COMFAC_NEW, SAP_PRIVRD_R___ and AR_%FINAL_SAP. The matching UPDATED timestamp already ties Prod
           to the QA run.
         - The private roads rerun overwrites the 2023 SAP_PRIVRD_Rxxx tables (SQL Server names are
