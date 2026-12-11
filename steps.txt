@@ -47,61 +47,35 @@ alter_final_tables.py
         - Note: the whole LND_area_rate_transit table is copied. The year in get_default_features() is not
           applied as a filter. area_rates.py selects the transit boundary using the [Transit] section of
           area_rates.ini (see step 2) and stops with a ValueError if no boundary matches.
-    2. area_rates.py - IN PROGRESS (8 of 9 SAP tables built, transit to rerun)
+    2. area_rates.py - DONE for 8 of 9 (transit pending). See CURRENT_STATUS.md for the live next steps.
         - First run of the season: log line "Exporting dated parcel snapshot"
         - Later runs: log line "Using previously exported parcels" (never re-export mid-season)
         - If the recorded snapshot is missing, get_parcels() raises FileNotFoundError
         - First run 2026-12-09: exported Parcel_20261209 once and recorded it. Built 8 of 9 SAP tables in QA
-          with no errors (tax designation, ComFac, private roads R000 to R210, active trans, BID,
-          commercial, fire, stormwater).
-        - It stopped at transit with ValueError: no "2026 Local Transit" boundary in LND_area_rate_transit.
-          Prod has 6 records (2020, 2021, 2023, 2024 Local Transit, 2024 Local Transit Winter,
-          2025 Local Transit) and no 2026 record.
-        - Fix: new [Transit] section in area_rates.ini. Set both keys at the start of each season.
-            - source: feature class to select the transit boundary from. Blank means the
-              LND_area_rate_transit layer in the SDE workspace being processed.
-            - descrip: exact DESCRIP value. Blank means "{current year} Local Transit".
-            - 2026 Winter: source = T:\work\giss\monthly\202607jul\gallaga\AreaRates\area_rates-main\scratch.gdb\LND_area_rate_transit
-              and descrip = 2026 Local Transit (the July boundary, so December matches what Finance was billed on).
-            - Copy only the [Transit] section into the local area_rates.ini on T:. Do not overwrite the
-              file, so the local export_path is kept.
-        - PLAN (2026-12-09): transit is on hold. The user emailed Tristan Marvin asking for a
-          2026 Local Transit record in Prod. The other 8 area rates carry on in the meantime.
-        - Once that record is in Prod:
-            a. Rerun update_non_prod_poly_data.py (copies it to QA).
-            b. Leave [Transit] source blank in the local ini. descrip = 2026 Local Transit, or blank
-               (same thing in 2026).
-            c. Rerun area_rates.py with only LND_area_rate_transit uncommented in the [AreaRates] features
-               list (comment the others out with ';', then restore them after).
-            d. Run Run_Transit.sql.
-        - Expect log lines "Using previously exported parcels", "Transit source: ..." and
-          "Selected N '2026 Local Transit' boundary feature(s)".
-        - Fallback only (not the plan): set [Transit] source to the July scratch copy above.
-        - Code fixes (89be3ae etc.) are on main via PR #20 (merged 2026-12-09). The user updated area_rates.py
-          and the two SQL/Commercial_NEW files on T:, keeping the local area_rates.ini.
-        - Private roads rerun DONE 2026-12-09, 18:17 to 18:21 (local). It reused Parcel_20261209 with only
-          LND_area_rate_Priv_Road uncommented, split R000 to R210 into SAP_PrivRd_{code}, no errors.
-          The leftover SAP_PrivRd_*_compare tables in QA are not read by anything and can be dropped later.
-        - NEXT: restore the commented features in the local ini, then go to step 3. Transit stays on hold.
-        - RERUN NEEDED for private roads and commercial (fixes in 51cfac9, see known_issues.md sections 4 and 7):
-            a. Copy the updated area_rates.py and SQL files to T:.
-            b. Rerun area_rates.py with only private roads uncommented (reuses the Parcel_20261209 snapshot).
-            c. Rerun prepare_sql_scripts.py. Delete or rename the v2026_Winter - SAP folder first, because it
-               raises if it exists. Or copy the 4 changed SQL files there (Run_ComFacServ.sql,
-               ar_ComFacServ1_pid_SAP.sql, Run_PrivRd.sql, ar_PrivRd1_pid_SAP.sql).
-            d. Rerun Run_ComFacServ.sql and Run_PrivRd.sql.
-            e. Recompare against qc/2026_winter_baseline_m1_r_counts.csv.
-        - Transit is still waiting on Tristan.
-    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on SQL Server QA) - DONE for 8 area rates; ComFac and PrivRd to be rerun (see RERUN NEEDED above)
-        - Run prepare_sql_scripts.py, then the Run_*.sql files on q21 (GISRW01) except transit, then the
-          PrivRd scripts one at a time.
-        - QA server is ms-gis-sql-q21, Prod RW is ms-gis-sql-p21 (Prod RO is ms-gis-sql-p22, GISRO01). Both databases are named GISRW01, so
-          USE [GISRW01]; is safe as long as SSMS is connected to q21 for QA.
-    4. qc_sql_tables.py - PENDING (see open item 7)
-    5. Size the gap for Finance - PENDING. Before alter_final_tables.py replaces anything, record per-code
-       PID and AAN counts for M1% and R% from the current Area_Rates_PID_AAN. Then compare them with the new
-       AR_COM_NEW_FINAL_SAP and AR_PrivRd_FINAL_SAP (see open item 9).
-    6. alter_final_tables.py - PENDING (TAXYEAR stays 2026)
+          (tax designation, ComFac, private roads R000 to R210, active trans, BID, commercial, fire, stormwater).
+        - It stopped at transit with ValueError: no "2026 Local Transit" boundary existed in Prod or QA.
+          Fix: new [Transit] section in area_rates.ini (source = layer to select from, blank means the SDE
+          LND_area_rate_transit; descrip = exact DESCRIP, blank means "{current year} Local Transit").
+          Copy only that section into the local ini on T:, never the whole file (keeps export_path).
+        - Private roads rerun 2026-12-09 19:04 to 19:12 after the sliver fix (51cfac9): reused Parcel_20261209,
+          per-code majority counts logged, 969 PIDs vs 959 baseline.
+        - Transit: Tristan posted "2026 Local Transit" to Prod RW on 2026-12-10 (OBJECTID 825, SDATE
+          2026-12-10, 353,433,767 m2, same as the July boundary) and is posting it to QA himself.
+          Do NOT rerun update_non_prod_poly_data.py for it (it would refresh QA LINNS and parcels mid-season).
+          Once it's in QA: run area_rates.py with only LND_area_rate_transit uncommented in the local ini,
+          then restore the list. Expect "Selected 1 '2026 Local Transit' boundary feature(s)".
+    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 8 of 9
+        - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
+        - Run_Transit.sql pending (after step 2 transit).
+        - Servers: QA ms-gis-sql-q21 (GISRW01). Prod RW ms-gis-sql-p21 (GISRW01). Prod RO ms-gis-sql-p22 (GISRO01).
+          Check which server SSMS is connected to before running USE [GISRW01];.
+    4. qc_sql_tables.py - NOT IN REPO (open item 7). Manual count and blank-code queries used instead
+       (see CURRENT_STATUS.md).
+    5. Size the gap for Finance - DONE. qc/2026_winter_baseline_m1_r_counts.csv and
+       qc/2026_winter_m1_r_comparison.csv. Commercial +4,737 PIDs, private roads +10 PIDs
+       (22 dropped from R120/R140/R180, listed in EMAIL_DRAFTS.md for Finance to confirm).
+    6. alter_final_tables.py - PENDING until transit is done (TAXYEAR stays 2026). Then check the QA
+       Area_Rate_Overlay_Result service and send the email to Josh (EMAIL_DRAFTS.md).
 
     Open items:
     6. RESOLVED (commit 89be3ae): two SQL inputs did not match what area_rates.py writes.
@@ -110,14 +84,9 @@ alter_final_tables.py
         - private_roads() now writes SAP_PrivRd_{code} (was SAP_PrivRd_{code}_compare), which Run_PrivRd.sql
           finds with LIKE 'SAP_PRIVRD_R___' and RIGHT(@tableName, 3). Rerun private roads in QA (see step 2).
     7. qc_sql_tables.py is listed above but is not in the repo.
-    8. Transit boundary question for Tristan Marvin (transit GIS specialist): the user has emailed asking
-       for a 2026 Local Transit record in Prod. Transit stays on hold until it exists (see step 2 for the
-       expected path). The July copy is a fallback only.
-        - The July run (2026-07-08) selected "2026 Local Transit" (SDATE 2026-07-07, SOURCE LIC-PROPMAP,
-          SHAPE_Area 353,433,764.97, SHAPE_Length 1,479,301.07). The copy survives in the July scratch gdb.
-        - Area_Rates_PID_AAN in QA and Prod holds that July load: TAXYEAR 2026, UPDATED 2026-07-08 10:10:33,
-          105,787 M060 rows.
-        - No Prod record matches the July boundary's area.
+    8. RESOLVED 2026-12-10: Tristan posted a 2026 Local Transit record to Prod RW (OBJECTID 825), matching
+       the July boundary (353,433,767 m2 vs 353,433,764.97). The July run had used a 2026 record that only
+       existed outside Prod and was wiped by the QA copy. QA posting in progress (see step 2).
     9. Stale SQL inputs (see known_issues.md section 6). Confirmed in QA: SAP_COMFAC_NEW and SAP_PRIVRD_R000
        to R210 are dated 2023-07-19. Every AR_*_FINAL_SAP that alter_final_tables.py loads was rebuilt
        2026-07-08 10:02 to 10:05 (AR_COM_NEW_FINAL_SAP 10:03:58, AR_PrivRd_FINAL_SAP 10:04:57) from those

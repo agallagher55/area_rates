@@ -61,6 +61,8 @@ This was verified with `compare_private_roads.py` against the old per-code loop:
 
 The geodatabase history for `LND_area_rate_transit` (`LND_area_rate_transit_H`) has not been recording since October 2023. QA and Prod are identical and stop there. It has no rows for the 2024 and 2025 records or for the QA delete/append on 2026-12-09, so it can't show where the 2026 transit boundary went.
 
+**2026 Winter outcome:** no 2026 Local Transit record existed in Prod (the July 2026 run used one that never reached Prod). Tristan Marvin posted one to Prod RW on 2026-12-10 (OBJECTID 825, 353,433,767 m², same as the July boundary) and posted it to QA directly, so the copy script was not rerun mid-season.
+
 ## 6. Stale Inputs in Previous Seasons (Private Roads, Commercial)
 
 Before commit 89be3ae, `Run_PrivRd.sql` only read tables named `SAP_PRIVRD_Rxxx`, and the Commercial_NEW SQL only read `SAP_ComFac_new`. `area_rates.py` wrote `SAP_PrivRd_{code}_compare` and `SAP_commercial`, so neither SQL input matched. **Confirmed in QA (queried in SSMS on 2026-12-09, ms-gis-sql-q21, GISRW01):** `SAP_COMFAC_NEW` and all 22 `SAP_PRIVRD_R000` to `SAP_PRIVRD_R210` tables have a `create_date` of 2023-07-19 (about 17:00 to 19:25). So in QA, the commercial and private roads SQL has been reading July 2023 overlay results since then. **Prod is not yet checked.** The first Prod query was run against GISRO01 (read-only), which returned 0 rows and proves nothing. Rerun it against GISRW01 on ms-gis-sql-p21 (`sys.tables`), and also list the `AR_%FINAL_SAP` create dates to see when the published results were last built. Tonight's private roads rerun overwrites the 2023 `SAP_PRIVRD_Rxxx` tables (SQL Server names are case-insensitive). `SAP_COMFAC_NEW` is no longer read and can be dropped once this season is signed off.
@@ -76,3 +78,5 @@ Before commit 89be3ae, `Run_PrivRd.sql` only read tables named `SAP_PRIVRD_Rxxx`
 ## 7. Blank ARCODE in Commercial Results
 
 `AR_COM_NEW_FINAL_SAP` had 22 PIDs and 33 AANs with a blank `ARCODE`, mostly 45 and 60 prefix PIDs (likely parcels mostly outside HRM). Identity writes an empty string, not NULL, for the outside part, and step 1 used `HAVING MIN(AREARATE_CODE) IS NOT NULL`. Fixed in 51cfac9: `Run_ComFacServ.sql` and `ar_ComFacServ1_pid_SAP.sql` now use `NULLIF(..., '') IS NOT NULL`, and the PrivRd step 1 DELETE also removes `arcode = ''`.
+
+The same NULL-only test was in step 1 of `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` (and their `ar_*1` files); fixed in 286854b with `NULLIF(t2.AREARATE_CODE, '''') IS NOT NULL`. A blank-code check on all 8 2026 Winter finals found 0 rows, so no rerun was needed. `SQL/ComFacServ` (the ComFac area rate) already deletes blank codes.
