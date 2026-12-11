@@ -5,6 +5,28 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 ---
 
+## 2026-12-11: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
+
+**To:** Josh Ivey (Finance)
+**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email)
+**Status:** Draft, not sent. Send after the transit data is run and loaded in QA.
+**Before sending:** check that the Portal service account TRM uses still works (not expired or reset), still has
+access to the overlay service in both QA and Prod Portal, and that the service and token URLs are unchanged since last season.
+**Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
+
+**Subject:** RE: GIS Authenticator Ticket
+
+Hi Josh,
+
+Nothing has changed on the GIS side since last season. The area rate overlay service is still secured through Portal, and TRM gets a token with the same service account to access it in both QA and Live.
+
+If Gravity can run a test call from QA TRM and Live TRM whenever convenient, we can confirm connectivity before the load. If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
+
+Thanks,
+Alex
+
+---
+
 ## 2026-12-10: 2026 Local Transit boundary follow-up (to Tristan Marvin, Marcela)
 
 **To:** Tristan Marvin

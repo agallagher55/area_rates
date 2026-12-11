@@ -121,8 +121,8 @@ in QA, run transit, then load.
 Josh asked for the "GIS authenticator" to be turned on, with connectivity verified from QA and Live TRM to
 GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma). Since last season the
 overlay service is secured in Portal and the vendor gets a token with a service account, so nothing should
-need changing on the GIS side. Reply drafted in chat (not yet in `EMAIL_DRAFTS.md`): confirm no changes and ask
-Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
+need changing on the GIS side. Reply drafted in `EMAIL_DRAFTS.md` (send after transit is loaded): confirm no
+changes and ask Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
 valid, still has access to the service in QA and Prod, and that the service and token URLs are unchanged.
 
 ## Optional / later
