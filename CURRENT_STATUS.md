@@ -145,6 +145,13 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
      Skipped by the skip list (5): AR_FIRE_REDUCED_RATE 399, AR_FIRE_WORSHIP_EXPT 250, AR_REGTRANS 153,053,
      AR_taxdes_MAX 168,727, AR_taxdes_Pre 171,225. No stray tables.
 
+   **Script change (cc864be):** `alter_final_tables.py` now copies `Area_Rates_PID_AAN` to a dated table
+   `Area_Rates_PID_AAN_bak_YYYYMMDD` before truncating, checks the row count matches (errors and does not truncate
+   if not), and keeps an existing same-day backup on a rerun. This season the manual
+   `Area_Rates_PID_AAN_July2026_bak` was already made, so running the updated script on 2026-12-11 will also
+   create `Area_Rates_PID_AAN_bak_20261211` (a duplicate of July). Either is fine as the baseline. The local T:
+   copy of `alter_final_tables.py` does not have this change until it is copied from the repo.
+
    **Next:** run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb` only). Then confirm `Area_Rates_PID_AAN`
    totals 730,452 rows with no blank `AREARATE_CODE` rows (rerun the per-code counts), and that the QA
    `web_RO.gdb` table matches.
@@ -165,7 +172,8 @@ valid, still has access to the service in QA and Prod, and that the service and 
 
 - Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
-- After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
+- After Finance signs off, drop the QA backups `SDEADM.Area_Rates_PID_AAN_July2026_bak` and, if created,
+  `Area_Rates_PID_AAN_bak_20261211` (keep them until then: they are the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
 - Prod promotion follows the usual process after Finance signs off on QA.
 

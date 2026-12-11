@@ -63,8 +63,17 @@ Servers (SQL Server, SSMS)
     - Save the comparison in qc/ and note anything Finance needs to confirm.
 
 5. alter_final_tables.py
+    - Before running, list the *_FINAL_SAP tables in QA with row counts. The script loads every
+      *_FINAL_SAP table except its skip list, so check nothing unexpected will be loaded and work out
+      the expected total.
     - Truncates Area_Rates_PID_AAN and reloads it from the *_FINAL_SAP tables (minus its skip list),
       in QA SDE and QA web_RO.gdb. Set TAXYEAR at the top.
+    - Before truncating, the script copies Area_Rates_PID_AAN to a dated table
+      Area_Rates_PID_AAN_bak_YYYYMMDD in the same SDE workspace and checks the row counts match (it raises
+      an error and does not truncate if they differ). If that day's backup already exists (rerun the same
+      day) it keeps the existing one and does not overwrite it.
+    - The backup is the baseline for comparing the new run against the previous load. After loading,
+      compare against the backup table, not Area_Rates_PID_AAN. Keep it until Finance signs off, then drop it.
     - Rerun the per-code counts on Area_Rates_PID_AAN (no blank AREARATE_CODE rows).
     - Check the QA service returns the new data:
       https://gis-web-int-qa.halifax.ca/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result/MapServer/1
