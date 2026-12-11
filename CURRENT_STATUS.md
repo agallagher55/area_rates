@@ -15,13 +15,13 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 ## Where we are
 
 **Transit unblocked.** Eight of nine area rates are built in QA. Tristan confirmed on 2026-12-11 at 9:26 AM
-that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Next: confirm the boundary
-in QA, run transit, then load.
+that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
+Prod (2026-12-11). Next: run transit only, then load.
 
 | Step (steps.txt) | Status |
 |---|---|
-| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly. |
-| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 8 of 9. Transit pending. |
+| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly (confirmed 2026-12-11). |
+| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 8 of 9. Transit-only run pending (boundary confirmed in QA 2026-12-11). |
 | 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 8 of 9. `Run_Transit.sql` pending. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
@@ -86,9 +86,7 @@ in QA, run transit, then load.
 2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
    copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
    roll links than the other 8 area rates. Tristan has posted to QA, so this fallback is no longer needed.
-   Confirm on QA q21 (expect one row, `[2026 Local Transit]`; the area should match Prod's after his reload, and
-   may differ slightly from the July 353,433,767 m²; the OBJECTID will differ from Prod's). If QA shows more
-   than one 2026 row, ask Tristan which one is current before running:
+   QA boundary confirmed 2026-12-11 (one row, OBJECTID 838). To recheck on QA q21 before running:
 
    ```sql
    USE [GISRW01];
@@ -167,9 +165,10 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
         - Private roads rerun 2026-12-09 19:04 to 19:12 after the sliver fix (51cfac9): reused Parcel_20261209,
           per-code majority counts logged, 969 PIDs vs 959 baseline.
         - Transit: Tristan posted "2026 Local Transit" to Prod RW on 2026-12-10 (OBJECTID 825, SDATE
-          2026-12-10, 353,433,767 m2, same as the July boundary) and is posting it to QA himself.
+          2026-12-10, 353,433,767 m2, same as the July boundary). Reloaded and posted to Prod and QA by 2026-12-11
+          (QA OBJECTID 838, Prod 825, identical shape).
           Do NOT rerun update_non_prod_poly_data.py for it (it would refresh QA LINNS and parcels mid-season).
-          Once it's in QA: run area_rates.py with only LND_area_rate_transit uncommented in the local ini,
+          Next: run area_rates.py with only LND_area_rate_transit uncommented in the local ini,
           then restore the list. Expect "Selected 1 '2026 Local Transit' boundary feature(s)".
     3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 8 of 9
         - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
@@ -193,7 +192,7 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
     7. qc_sql_tables.py is listed above but is not in the repo.
     8. RESOLVED 2026-12-10: Tristan posted a 2026 Local Transit record to Prod RW (OBJECTID 825), matching
        the July boundary (353,433,767 m2 vs 353,433,764.97). The July run had used a 2026 record that only
-       existed outside Prod and was wiped by the QA copy. QA posting in progress (see step 2).
+       existed outside Prod and was wiped by the QA copy. Boundary confirmed in QA 2026-12-11 (see step 2).
     9. Stale SQL inputs (see known_issues.md section 6). Confirmed in QA: SAP_COMFAC_NEW and SAP_PRIVRD_R000
        to R210 are dated 2023-07-19. Every AR_*_FINAL_SAP that alter_final_tables.py loads was rebuilt
        2026-07-08 10:02 to 10:05 (AR_COM_NEW_FINAL_SAP 10:03:58, AR_PrivRd_FINAL_SAP 10:04:57) from those
