@@ -56,7 +56,7 @@ Alex
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
 **Status:** Draft, not sent
-**Before sending:** transit boundary is confirmed in both QA and Prod (Dec 11); send after transit is run and loaded, and update the transit bullet to say it's done, with the figures; optionally spot check 40056350 and 41252198 in Pro.
+**Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); only the QA `Area_Rate_Overlay_Result` service spot check remains; optionally spot check 40056350 and 41252198 in Pro.
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
 **Subject:** Winter 2026 area rates: QA status ahead of Dec 18
@@ -67,8 +67,8 @@ A quick update on the Winter 2026 area rate run in QA, ahead of your test on the
 
 **Where things stand**
 
-- Eight of the nine area rates are built in QA from the December parcel data: BID, ComFac, Active Transportation, Fire, Tax Designation, Commercial, Stormwater, and Private Roads.
-- Transit: the 2026 Local Transit boundary is now in QA and Prod. I'll run transit and load everything into the QA table together. I'll confirm when QA is ready for you to call.
+- All nine area rates are built and loaded in QA from the December parcel data: BID, ComFac, Active Transportation, Fire, Tax Designation, Commercial, Stormwater, Private Roads and Transit.
+- Transit (M060) is 105,880 rows, compared with 105,787 in July (+93, about 0.1%). It uses the same boundary as July.
 
 **Changes you will notice**
 
