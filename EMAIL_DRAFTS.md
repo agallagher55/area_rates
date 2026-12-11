@@ -9,7 +9,7 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 **To:** Josh Ivey (Finance)
 **Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email)
-**Status:** Draft, not sent. Send after the transit data is run and loaded in QA.
+**Status:** Draft, not sent. Transit is loaded in QA (2026-12-11), so this is ready to send once the Portal service account checks in the "Before sending" line below are done.
 **Before sending:** check that the Portal service account TRM uses still works (not expired or reset), still has
 access to the overlay service in both QA and Prod Portal, and that the service and token URLs are unchanged since last season.
 **Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
@@ -56,7 +56,7 @@ Alex
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
 **Status:** Draft, not sent
-**Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); only the QA `Area_Rate_Overlay_Result` service spot check remains; optionally spot check 40056350 and 41252198 in Pro.
+**Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); the spot checks are done (2026-12-11); ready to send; optionally spot check 40056350 and 41252198 in Pro against the private road polygons.
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
 **Subject:** Winter 2026 area rates: QA status ahead of Dec 18
@@ -68,7 +68,8 @@ A quick update on the Winter 2026 area rate run in QA, ahead of your test on the
 **Where things stand**
 
 - All nine area rates are built and loaded in QA from the December parcel data: BID, ComFac, Active Transportation, Fire, Tax Designation, Commercial, Stormwater, Private Roads and Transit.
-- Transit (M060) is 105,880 rows, compared with 105,787 in July (+93, about 0.1%). It uses the same boundary as July.
+- Transit (M060) covers 105,776 properties and 104,851 accounts, compared with 105,675 and 104,754 in July (about +100 each, under 0.1%). It uses the same boundary as July.
+- QA is ready for your test on the 18th.
 
 **Changes you will notice**
 

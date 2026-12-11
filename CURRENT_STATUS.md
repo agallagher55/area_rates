@@ -14,9 +14,9 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); the transit pair check is done too. The QA load is DONE (2026-12-11 10:01 to 10:03); the post-load SQL check PASSED; the service spot check and the emails remain. Tristan confirmed on 2026-12-11 at 9:26 AM
+**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); the transit pair check is done too. The QA load is DONE (2026-12-11 10:01 to 10:03); the post-load SQL check PASSED and the spot checks PASSED; only the two emails to Josh remain. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. `alter_final_tables.py` DONE 2026-12-11 10:01 to 10:03 (QA only, exit code 0): all 9 tables imported, 730,452 rows appended to the QA `web_RO.gdb` table (matches expected). Post-load SQL check on `Area_Rates_PID_AAN` PASSED 2026-12-11: 730,452 rows, 0 blank codes, TAXYEAR 2026 to 2026, per-group sums match the `*_FINAL_SAP` tables. Next: QA `Area_Rate_Overlay_Result` service spot check, then the emails to Josh.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. `alter_final_tables.py` DONE 2026-12-11 10:01 to 10:03 (QA only, exit code 0): all 9 tables imported, 730,452 rows appended to the QA `web_RO.gdb` table (matches expected). Post-load SQL check on `Area_Rates_PID_AAN` PASSED 2026-12-11: 730,452 rows, 0 blank codes, TAXYEAR 2026 to 2026, per-group sums match the `*_FINAL_SAP` tables. Spot checks PASSED 2026-12-11. Next: send the two emails to Josh.
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -26,7 +26,8 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
 | 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. Post-load SQL check PASSED 2026-12-11. |
-| Email to Josh | Drafted in `EMAIL_DRAFTS.md`, not sent. |
+| Spot checks (QA `web_RO.gdb` table) | Passed 2026-12-11. |
+| Emails to Josh (2) | Drafted in `EMAIL_DRAFTS.md`, not sent. |
 
 ## Key settings (local copy on T:)
 
@@ -161,9 +162,14 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
    35,152; Active Transportation A220 706; BID B000 to B080 7,611; Tax designation M010 109,053 + M020 9,292 +
    M030 52,851 = 171,196; Fire M050 107,790; Transit M060 105,880; Stormwater M090 129,956; Commercial M100 367 +
    M110 1,075 + M120 100,513 + M130 16,415 + M140 52,822 = 171,192; Private roads R000 to R210 (22 codes) 969.
-6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
-7. **Send the email to Josh** from `EMAIL_DRAFTS.md` as a reply on the "RE: Assessment Roll" thread,
-   updating the transit line first. Target: well before Dec 18.
+6. **Spot checks: DONE 2026-12-11, PASSED.** In the QA `web_RO.gdb` `Area_Rates_PID_AAN` table (the table the QA
+   service reads): PID 40056350 returns M140, M090, M030 and no longer R180 (one of the 22 private roads
+   drop-offs). PID 00002162, inside the 2026 Local Transit boundary, returns B000, M120, M050, M090, M010, M060
+   (M060 present). These were table checks in Pro, not a query of the published `Area_Rate_Overlay_Result` REST
+   service; Josh's connectivity test will exercise the service itself.
+7. **Send the two emails to Josh** from `EMAIL_DRAFTS.md`: the QA status update as a reply on the "RE: Assessment Roll" thread (transit
+   bullet already updated), and the "GIS Authenticator Ticket" reply (do the Portal service account checks first).
+   Target: well before Dec 18.
 
 ## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
 
