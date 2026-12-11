@@ -80,8 +80,9 @@ in QA, run transit, then load.
      changed), so it is fine for the overlay. He reloaded the new boundary and posted it to Prod and QA.
    - Checked 2026-12-11 (query below): QA q21 has one row, OBJECTID 838, `[2026 Local Transit]`, SDATE 2026-12-11,
      353,433,767.078 m². Prod p21 still shows OBJECTID 825, SDATE 2026-12-10, with the same area to the
-     millimetre. The identical area means the shape is unchanged or was only moved (a move keeps the area), so
-     compare shape fingerprints (point count, perimeter, extent) on both servers before relying on Prod.
+     millimetre. Shape fingerprints also match exactly on both servers: 408,421 points, perimeter
+     1,479,301.067 m, envelope min (25544753.9269, 4928324.494), centroid X 25571961.3168. **QA 838 and Prod 825 are
+     the same shape.** Most likely Tristan posted Prod on Dec 10 and QA on Dec 11. No Prod follow-up needed.
 2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
    copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
    roll links than the other 8 area rates. Tristan has posted to QA, so this fallback is no longer needed.
