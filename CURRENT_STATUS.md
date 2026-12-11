@@ -14,15 +14,15 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); only the transit SQL and the load remain. Tristan confirmed on 2026-12-11 at 9:26 AM
+**Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); only the comparison check and the load remain. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). Next: restore the local ini feature list, run `Run_Transit.sql`, then load.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Next: run the comparison query, then load.
 
 | Step (steps.txt) | Status |
 |---|---|
 | 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly (confirmed 2026-12-11). |
 | 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 9 of 9. Transit-only run DONE 2026-12-11 (09:48 to 09:50), output in QA `SAP_transit`. |
-| 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 8 of 9. `Run_Transit.sql` pending. |
+| 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 9 of 9. `Run_Transit.sql` DONE 2026-12-11 09:54 (QA q21 GISRW01), 105,880 final rows. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
 | 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | On hold until transit is done. |
@@ -47,6 +47,7 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
 | Commercial, AANs | 164,014 | 168,710 | +4,696 |
 | Private roads R000 to R210, PIDs | 959 | 969 | +10 |
 | Private roads, AANs | 947 | 960 | +13 |
+| Transit M060, rows (`AR_TRANSIT_FINAL_SAP`) | 105,787 | 105,880 | +93 (+0.09%) |
 
 - The July 2026 commercial and private roads results were (inferred from table dates) built from
   2023 `SAP_*` inputs. This run corrects that.
@@ -100,7 +101,12 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
    "Selected 1 '2026 Local Transit' boundary feature(s)", output exported to QA `SAP_transit`. Row count of
    `SAP_transit` is pending. **Still to do: restore the feature list in the local `area_rates.ini`** (all features
    except transit are currently commented out).
-4. **Run `Run_Transit.sql`** in SSMS on q21 `GISRW01`, then compare against the July table (M060 had 105,787 rows):
+4. **`Run_Transit.sql`: DONE 2026-12-11 09:54** on q21 `GISRW01`, "Completed successfully." Messages tab counts:
+   `AR_TRANSIT_pid_SAP` 98,542 PIDs; `AR_TRANSIT_AAN_SAP` 98,630 rows, 6,632 blank-AAN/blank-code rows deleted,
+   leaving 91,998; condo common parcels 14,318 rows, 436 deleted, leaving 13,882 condo AAN rows;
+   `AR_TRANSIT_FINAL_SAP` = 91,998 + 13,882 = 105,880 rows vs July M060 105,787 (+93, +0.09%).
+   **Still to do:** run the comparison query below for distinct PID/AAN counts and the blank-`ARCODE` check
+   (not yet run), compared against the July table (M060 had 105,787 rows):
 
    ```sql
    USE [GISRW01];
@@ -173,9 +179,9 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
           Transit-only run DONE 2026-12-11 09:48 to 09:50 (QA, only LND_area_rate_transit uncommented):
           reused Parcel_20261209, "Selected 1 '2026 Local Transit' boundary feature(s)", exported to QA SAP_transit.
           Next: restore the local ini feature list.
-    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 8 of 9
+    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 9 of 9
         - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
-        - Run_Transit.sql pending (after step 2 transit).
+        - Run_Transit.sql DONE 2026-12-11 09:54 (see CURRENT_STATUS.md for row counts). Comparison query pending.
         - Servers: QA ms-gis-sql-q21 (GISRW01). Prod RW ms-gis-sql-p21 (GISRW01). Prod RO ms-gis-sql-p22 (GISRO01).
           Check which server SSMS is connected to before running USE [GISRW01];.
     4. qc_sql_tables.py - NOT IN REPO (open item 7). Manual count and blank-code queries used instead
