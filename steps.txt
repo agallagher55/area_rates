@@ -81,4 +81,7 @@ Servers (SQL Server, SSMS)
 6. Hand off
     - Email Finance (draft in EMAIL_DRAFTS.md): QA is ready, the main changes vs the last load,
       and anything they need to confirm.
-    - After Finance signs off on QA, promote to Prod the same way, then drop leftover working tables.
+    - After Finance signs off on QA, promote to Prod, then drop leftover working tables.
+    - Caution: alter_final_tables.py loads the *_FINAL_SAP tables in the workspace it points at. Pointed
+      at PROD_SDE it loads Prod's own *_FINAL_SAP tables, not the ones built in QA. Confirm how the QA
+      results get to Prod before running it against Prod, and record the confirmed method here.

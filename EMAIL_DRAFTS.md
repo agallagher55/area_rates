@@ -56,7 +56,7 @@ Alex
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
 **Status:** Draft, not sent
-**Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); the spot checks are done (2026-12-11); ready to send; optionally spot check 40056350 and 41252198 in Pro against the private road polygons.
+**Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); the spot checks are done (2026-12-11); ready to send; optionally spot check 41252198 in Pro against its private road polygon (40056350 checked 2026-12-11).
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
 **Subject:** Winter 2026 area rates: QA status ahead of Dec 18
