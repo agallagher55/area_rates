@@ -23,10 +23,46 @@ def add_to_feature(add_table, sde_table, tax_year):
     del cursor
 
 
+def backup_aggregate_table(sde_workspace, aggregate_final_table):
+    """
+    Copy Area_Rates_PID_AAN to a dated backup table before it is truncated.
+
+    The current table is the baseline for comparing the new run (for example the
+    July table during the Winter run), so it must be kept until Finance signs off.
+    If today's backup already exists (a rerun on the same day), it is left as is,
+    because the table may already hold the new run's rows by then.
+    """
+
+    backup_name = f"Area_Rates_PID_AAN_bak_{datetime.now():%Y%m%d}"
+    backup_table = os.path.join(sde_workspace, backup_name)
+
+    if arcpy.Exists(backup_table):
+        print(f"Backup {backup_name} already exists, keeping it (not overwritten).")
+        return backup_table
+
+    print(f"Backing up {aggregate_final_table} to {backup_name}...")
+    arcpy.conversion.TableToTable(aggregate_final_table, sde_workspace, backup_name)
+
+    source_count = int(arcpy.management.GetCount(aggregate_final_table)[0])
+    backup_count = int(arcpy.management.GetCount(backup_table)[0])
+
+    if source_count != backup_count:
+        raise RuntimeError(
+            f"Backup row count {backup_count:,} does not match {aggregate_final_table} "
+            f"({source_count:,}). Not truncating."
+        )
+
+    print(f"\tBacked up {backup_count:,} rows.")
+
+    return backup_table
+
+
 def update_sde_aggregate_table(sde_workspace, final_tax_tables):
     aggregate_final_table = os.path.join(sde_workspace, "Area_Rates_PID_AAN")
 
     print(f"\nUpdating SDE aggregate table, '{aggregate_final_table}'")
+
+    backup_aggregate_table(sde_workspace, aggregate_final_table)
 
     print(f"Truncating {aggregate_final_table}...")
     arcpy.TruncateTable_management(aggregate_final_table)

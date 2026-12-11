@@ -14,18 +14,52 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Waiting on transit in QA.** Eight of nine area rates are built in QA. The 2026 Local Transit boundary
-is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
+**QA is complete and checked (2026-12-11).** All nine area rates are built and loaded into QA
+`Area_Rates_PID_AAN` (730,452 rows), with the post-load check and spot checks passed. Nothing is waiting on
+data. What remains is the hand-off to Finance and, after their sign-off, Prod. See **Next steps** below.
 
 | Step (steps.txt) | Status |
 |---|---|
-| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. Rerun once transit is in Prod. |
-| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 8 of 9. Transit pending. |
-| 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 8 of 9. `Run_Transit.sql` pending. |
+| 1. `update_non_prod_poly_data.py` (Prod to QA copy) | Done 2026-12-09. No rerun needed: Tristan posted transit to QA directly (confirmed 2026-12-11). |
+| 2. `area_rates.py` (overlays to `SAP_*` tables) | Done for 9 of 9. Transit-only run DONE 2026-12-11 (09:48 to 09:50), output in QA `SAP_transit`. |
+| 3. SQL (`prepare_sql_scripts.py`, then `Run_*.sql`) | Done for 9 of 9. `Run_Transit.sql` DONE 2026-12-11 09:54 (QA q21 GISRW01), 105,880 final rows. |
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
-| 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | On hold until transit is done. |
-| Email to Josh | Drafted in `EMAIL_DRAFTS.md`, not sent. |
+| 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. Post-load SQL check PASSED 2026-12-11. |
+| Spot checks (QA `web_RO.gdb` table) | Passed 2026-12-11. |
+| Emails to Josh (2) | Drafted in `EMAIL_DRAFTS.md`, ready to send, not sent yet. |
+| Finance test from QA | Dec 18 evening (Josh). |
+| Prod promotion | After Finance signs off. Method to confirm (see Next steps, item 6). |
+
+## Next steps
+
+In order. Each says what triggers it and what done looks like.
+
+1. **Restore the local `area_rates.ini` feature list.** All features except `LND_area_rate_transit` are still
+   commented out with `;` from the transit-only run. Remove the `;` from the other 8 lines. Done when the
+   `[AreaRates]` list matches the repo copy (keep the local `[Parcels] export_path`).
+2. **Send the QA status email to Josh** (`EMAIL_DRAFTS.md`, "Winter 2026 area rates, QA status"). Ready now.
+   Reply on the "RE: Assessment Roll" thread, cc Kevin Berrigan and Tristan Marvin. It asks Josh to confirm the
+   22 private roads drop-offs. Done when sent; mark it sent in `EMAIL_DRAFTS.md`.
+3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`). First check in Portal that the service
+   account TRM uses still works (not expired or reset), still has access to `Area_Rate_Overlay_Result` in QA
+   and Prod Portal, and that the service and token URLs are unchanged since last season. Then send, and be
+   available while Gravity runs test calls from QA and Live TRM. Done when Gravity confirms both connect.
+4. **Before any further load, copy the updated repo scripts to T:.** The T: copy of `alter_final_tables.py`
+   does not yet have the automatic dated backup (cc864be). Copy it over before the Prod load.
+5. **Dec 18 evening: Josh's test from QA.** Be reachable that evening. If he reports wrong codes, check the
+   PID in the QA `web_RO.gdb` table first, then the source `*_FINAL_SAP` table.
+   If Josh says any of the 22 private roads PIDs should keep their code, the overlay will not give it to them
+   (they are outside or slivers), so decide with him how to handle it (for example a manual row, or a
+   boundary edit by the boundary owner) before Prod.
+6. **After Finance signs off: promote to Prod.** steps.txt says "promote to Prod the same way", but
+   `alter_final_tables.py` loads from the `*_FINAL_SAP` tables **in the workspace it points at**. Pointed at
+   `PROD_SDE`, it would load Prod's own `*_FINAL_SAP` tables, which were not built this run. Confirm the
+   method before running anything against Prod (for example build the finals in Prod, or copy the QA
+   `Area_Rates_PID_AAN` to Prod and the Prod `web_RO.gdb`). July 2026 timings suggest Prod was loaded within
+   minutes of QA, so check how that was done. Then run the same post-load checks against Prod p21.
+7. **After Prod is done: clean up and close out.** Drop the QA leftovers listed under "Optional / later",
+   record Prod counts here, and update `steps.txt` with the confirmed Prod promotion method.
 
 ## Key settings (local copy on T:)
 
@@ -46,6 +80,9 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
 | Commercial, AANs | 164,014 | 168,710 | +4,696 |
 | Private roads R000 to R210, PIDs | 959 | 969 | +10 |
 | Private roads, AANs | 947 | 960 | +13 |
+| Transit M060, PIDs (`AR_TRANSIT_FINAL_SAP`) | 105,675 | 105,776 | +101 |
+| Transit M060, AANs | 104,754 | 104,851 | +97 |
+| Transit M060, rows | 105,787 | 105,880 | +93 (+0.09%) |
 
 - The July 2026 commercial and private roads results were (inferred from table dates) built from
   2023 `SAP_*` inputs. This run corrects that.
@@ -53,6 +90,16 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
   slivers (under 2% inside) or no longer touch the boundary. Boundaries were last dated 2014 to 2019, so
   this is most likely parcel fabric change since 2023. Listed in the Finance email for confirmation.
 - R060 and R200 gains are new subdivision lots (41523xxx, 4148xxxx and 4150xxxx PIDs).
+- R060 and R200 gains check (QA, 2026-12-11): PIDs coded R060 or R200 in `Area_Rates_PID_AAN` but not in
+  `Area_Rates_PID_AAN_July2026_bak` with the same code. R060: 7 PIDs (41523044, 41523051, 41523069, 41523077,
+  41523085, 41523093, 41523119). R200: 27 PIDs (4148xxxx and 4150xxxx series, plus 40794372, 41469453 and
+  41550351). Spot check PASSED: 41523044 is a new lot (`LND_parcel_polygon` SDATE 2026-12-02, source LIC-PROPMAP,
+  19,398.9 m²) inside the R060 polygon (River Bend Rd & River Court Homeowners Association), and the QA
+  `web_RO.gdb` table returns M140, R060, M030 for it.
+  Optional check on 40794372 (an older-series PID among the R200 gains): DONE 2026-12-11, no issue. It is an
+  existing PID whose parcel was reshaped (`LND_parcel_polygon` SDATE 2026-12-02, LIC-PROPMAP, 20,269.6 m²), sits
+  fully inside the R200 polygon (Shag End Lot Owners Association) alongside neighbouring R200 lots, has a new
+  AAN 11149847, and the QA `web_RO.gdb` table returns A090, M140, R200, M030. A legitimate gain.
 
 ## Fixes made this run (all on main or the working branch)
 
@@ -65,21 +112,27 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
 - Transit selection by `DESCRIP` from the `[Transit]` ini section; parcel snapshot never silently re-exported.
 - SQL inputs renamed to match what `area_rates.py` writes (`SAP_commercial`, `SAP_PrivRd_{code}`).
 
-## Immediate next steps
+## Completed steps (detail, 2026-12-09 to 2026-12-11)
 
 0. **Blank-code check: DONE 2026-12-10.** All 8 built `AR_*_FINAL_SAP` tables have 0 blank-code rows.
    `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` had the same
    NULL-only test that let blanks into commercial; fixed in the repo for future runs, no rerun needed now.
    (`SQL/ComFacServ` is the ComFac area rate, not commercial; it already deletes blank codes.)
-1. **Transit boundary: in Prod, being posted to QA.**
-   - Prod RW (`ms-gis-sql-p21`) Default has OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10,
-     353,433,767 m² (same as the July boundary). It shows in `_evw` only (not yet compressed to base), which is fine.
-   - 2026-12-10, 3:19 PM: it was not in QA yet. Tristan said he is posting it to QA himself.
+1. **Transit boundary: DONE in Prod and QA (Tristan, 2026-12-11, 9:26 AM).**
+   - 2026-12-10: Prod RW (`ms-gis-sql-p21`) Default had OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10,
+     353,433,767 m² (same as the July boundary), in `_evw` only (not yet compressed to base).
+   - 2026-12-10 afternoon: Tristan saw a slight misalignment between the new LTAR boundary and last year's
+     properties. On 2026-12-11 he found the new boundary matches the current `LND_parcels` (the parcels had
+     changed), so it is fine for the overlay. He reloaded the new boundary and posted it to Prod and QA.
+   - Checked 2026-12-11 (query below): QA q21 has one row, OBJECTID 838, `[2026 Local Transit]`, SDATE 2026-12-11,
+     353,433,767.078 m². Prod p21 still shows OBJECTID 825, SDATE 2026-12-10, with the same area to the
+     millimetre. Shape fingerprints also match exactly on both servers: 408,421 points, perimeter
+     1,479,301.067 m, envelope min (25544753.9269, 4928324.494), centroid X 25571961.3168. **QA 838 and Prod 825 are
+     the same shape.** Most likely Tristan posted Prod on Dec 10 and QA on Dec 11. No Prod follow-up needed.
 2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
    copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
-   roll links than the other 8 area rates. Only fall back to it if Tristan can't post to QA.
-   Once he says it's posted, confirm on QA q21 (expect one row, `[2026 Local Transit]`, ~353,433,767 m²;
-   the OBJECTID will differ from Prod's 825):
+   roll links than the other 8 area rates. Tristan has posted to QA, so this fallback is no longer needed.
+   QA boundary confirmed 2026-12-11 (one row, OBJECTID 838). To recheck on QA q21 before running:
 
    ```sql
    USE [GISRW01];
@@ -88,10 +141,21 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
    FROM SDEADM.LND_area_rate_transit_evw
    WHERE DESCRIP LIKE '%2026%';
    ```
-3. **Run transit only:** in the local `area_rates.ini`, comment out every feature except
-   `LND_area_rate_transit` with `;`, run `area_rates.py`, then restore the list. Expect
-   "Using previously exported parcels" and "Selected N '2026 Local Transit' boundary feature(s)".
-4. **Run `Run_Transit.sql`** in SSMS on q21 `GISRW01`, then compare against the July table (M060 had 105,787 rows):
+3. **Transit only run: DONE 2026-12-11 (09:48 to 09:50)** against QA (`qa_RW_sdeadm.sde`). Log: "Using previously exported
+   parcels: ...scratch.gdb\Parcel_20261209" (same snapshot as the other 8), only `LND_area_rate_transit` processed (1/1),
+   "Selected 1 '2026 Local Transit' boundary feature(s)", output exported to QA `SAP_transit`. Row count of
+   `SAP_transit` is pending. **Still to do: restore the feature list in the local `area_rates.ini`** (see Next steps, item 1).
+4. **`Run_Transit.sql`: DONE 2026-12-11 09:54** on q21 `GISRW01`, "Completed successfully." Messages tab counts:
+   `AR_TRANSIT_pid_SAP` 98,542 PIDs; `AR_TRANSIT_AAN_SAP` 98,630 rows, 6,632 blank-AAN/blank-code rows deleted,
+   leaving 91,998; condo common parcels 14,318 rows, 436 deleted, leaving 13,882 condo AAN rows;
+   `AR_TRANSIT_FINAL_SAP` = 91,998 + 13,882 = 105,880 rows vs July M060 105,787 (+93, +0.09%).
+   **Comparison query: DONE 2026-12-11.** `AR_TRANSIT_FINAL_SAP` M060: 105,776 PIDs, 104,851 AANs, 105,880 rows.
+   July M060: 105,675 PIDs, 104,754 AANs, 105,787 rows. Change +101 PIDs, +97 AANs, +93 rows. Only M060 is
+   present and there are no blank `ARCODE` rows. 6,315 PIDs in `AR_TRANSIT_pid_SAP` have no account row and are
+   not condo common parcels (likely roads, parks, water lots and other unassessed land; the script removes
+   these every run). **Pair check vs July M060: DONE 2026-12-11.** 218 PID-AAN pairs in Winter only (added), 126 in July only
+   (dropped), net +92, consistent with the +93 row change. Transit is reviewed and ready to load.
+   Query used (July M060 had 105,787 rows):
 
    ```sql
    USE [GISRW01];
@@ -101,22 +165,67 @@ is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
    GROUP BY ARCODE
    UNION ALL
    SELECT 'JULY ' + AREARATE_CODE, COUNT(DISTINCT PID), COUNT(DISTINCT AAN), COUNT(*)
-   FROM SDEADM.Area_Rates_PID_AAN
+   FROM SDEADM.Area_Rates_PID_AAN  -- after the load, use SDEADM.Area_Rates_PID_AAN_July2026_bak for July
    WHERE AREARATE_CODE = 'M060'
    GROUP BY AREARATE_CODE;
    ```
-5. **Load:** run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb`). Rerun the per-code counts on
-   `Area_Rates_PID_AAN`; there should be no blank `AREARATE_CODE` rows.
-6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
-7. **Send the email to Josh** from `EMAIL_DRAFTS.md` as a reply on the "RE: Assessment Roll" thread,
-   updating the transit line first. Target: well before Dec 18.
+5. **Load.** Pre-load steps: **both DONE 2026-12-11** (QA q21).
+   - (a) **Backup of the QA July table: DONE.** `SDEADM.Area_Rates_PID_AAN_July2026_bak`, 724,558 rows (the July 2026
+     table). The script truncates `Area_Rates_PID_AAN`, so after the load the July baseline for all comparisons
+     is this `_bak` table. Statement used:
+
+     ```sql
+     USE [GISRW01];
+
+     SELECT * INTO SDEADM.Area_Rates_PID_AAN_July2026_bak FROM SDEADM.Area_Rates_PID_AAN;
+     ```
+
+   - (b) **`*_FINAL_SAP` tables in QA listed: DONE.** The script loads every `*_FINAL_SAP` table except its skip list.
+     Will be loaded (9): AR_ACTIVE_TRANS 706, AR_BID 7,611, AR_COM_FAC_SERV 35,152, AR_COM_NEW 171,192,
+     AR_FIRE 107,790, AR_PrivRd 969, AR_STORMWATER 129,956, AR_taxdes 171,196, AR_TRANSIT 105,880.
+     Expected total in `Area_Rates_PID_AAN`: **730,452 rows** (July 724,558, +5,894).
+     Skipped by the skip list (5): AR_FIRE_REDUCED_RATE 399, AR_FIRE_WORSHIP_EXPT 250, AR_REGTRANS 153,053,
+     AR_taxdes_MAX 168,727, AR_taxdes_Pre 171,225. No stray tables.
+
+   **Script change (cc864be):** `alter_final_tables.py` now copies `Area_Rates_PID_AAN` to a dated table
+   `Area_Rates_PID_AAN_bak_YYYYMMDD` before truncating, checks the row count matches (errors and does not truncate
+   if not), and keeps an existing same-day backup on a rerun. The local T:
+   copy of `alter_final_tables.py` does not have this change until it is copied from the repo. This season's
+   load ran from the T: copy without it, so no dated backup was made: only the manual
+   `Area_Rates_PID_AAN_July2026_bak` (724,558 rows) exists and is the July baseline.
+
+   **Load: DONE 2026-12-11 10:01 to 10:03** on QA only (`qa_RW_sdeadm.sde` and
+   `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. All 9 expected tables imported (BID,
+   COM_FAC_SERV, COM_NEW, FIRE, PRIVRD, STORMWATER, TAXDES, TRANSIT, ACTIVE_TRANS). The QA `web_RO.gdb`
+   `Area_Rates_PID_AAN` table got 730,452 rows appended, matching the expected total; no lock problem.
+   **Post-load SQL check: PASSED 2026-12-11** (QA q21). `Area_Rates_PID_AAN` total 730,452 rows, 0 blank codes,
+   TAXYEAR 2026 to 2026. Per-group sums reconcile exactly with the `*_FINAL_SAP` tables: ComFac A000 to A210
+   35,152; Active Transportation A220 706; BID B000 to B080 7,611; Tax designation M010 109,053 + M020 9,292 +
+   M030 52,851 = 171,196; Fire M050 107,790; Transit M060 105,880; Stormwater M090 129,956; Commercial M100 367 +
+   M110 1,075 + M120 100,513 + M130 16,415 + M140 52,822 = 171,192; Private roads R000 to R210 (22 codes) 969.
+6. **Spot checks: DONE 2026-12-11, PASSED.** In the QA `web_RO.gdb` `Area_Rates_PID_AAN` table (the table the QA
+   service reads): PID 40056350 returns M140, M090, M030 and no longer R180 (one of the 22 private roads
+   drop-offs). PID 00002162, inside the 2026 Local Transit boundary, returns B000, M120, M050, M090, M010, M060
+   (M060 present). These were table checks in Pro, not a query of the published `Area_Rate_Overlay_Result` REST
+   service; Josh's connectivity test will exercise the service itself.
+
+## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
+
+Josh asked for the "GIS authenticator" to be turned on, with connectivity verified from QA and Live TRM to
+GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma). Since last season the
+overlay service is secured in Portal and the vendor gets a token with a service account, so nothing should
+need changing on the GIS side. Reply drafted in `EMAIL_DRAFTS.md` (ready; see Next steps, item 3): confirm no
+changes and ask Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
+valid, still has access to the service in QA and Prod, and that the service and token URLs are unchanged.
 
 ## Optional / later
 
-- Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
+- Spot check in Pro that 41252198 (R140) sits outside its private road polygon (40056350 checked 2026-12-11).
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
+- After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
-- Prod promotion follows the usual process after Finance signs off on QA.
+- Prod check from `known_issues.md` section 5: confirm on p21 `GISRW01` whether Prod also has the 2023
+  `SAP_COMFAC_NEW` and `SAP_PRIVRD_Rxxx` tables (affects only the explanation, not this run).
 
 ## Detailed run log
 
@@ -136,7 +245,7 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
         - Note: the whole LND_area_rate_transit table is copied. The year in get_default_features() is not
           applied as a filter. area_rates.py selects the transit boundary using the [Transit] section of
           area_rates.ini (see step 2) and stops with a ValueError if no boundary matches.
-    2. area_rates.py - DONE for 8 of 9 (transit pending). See CURRENT_STATUS.md for the live next steps.
+    2. area_rates.py - DONE for 9 of 9 (transit run 2026-12-11). See CURRENT_STATUS.md for the live next steps.
         - First run of the season: log line "Exporting dated parcel snapshot"
         - Later runs: log line "Using previously exported parcels" (never re-export mid-season)
         - If the recorded snapshot is missing, get_parcels() raises FileNotFoundError
@@ -149,13 +258,15 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
         - Private roads rerun 2026-12-09 19:04 to 19:12 after the sliver fix (51cfac9): reused Parcel_20261209,
           per-code majority counts logged, 969 PIDs vs 959 baseline.
         - Transit: Tristan posted "2026 Local Transit" to Prod RW on 2026-12-10 (OBJECTID 825, SDATE
-          2026-12-10, 353,433,767 m2, same as the July boundary) and is posting it to QA himself.
+          2026-12-10, 353,433,767 m2, same as the July boundary). Reloaded and posted to Prod and QA by 2026-12-11
+          (QA OBJECTID 838, Prod 825, identical shape).
           Do NOT rerun update_non_prod_poly_data.py for it (it would refresh QA LINNS and parcels mid-season).
-          Once it's in QA: run area_rates.py with only LND_area_rate_transit uncommented in the local ini,
-          then restore the list. Expect "Selected 1 '2026 Local Transit' boundary feature(s)".
-    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 8 of 9
+          Transit-only run DONE 2026-12-11 09:48 to 09:50 (QA, only LND_area_rate_transit uncommented):
+          reused Parcel_20261209, "Selected 1 '2026 Local Transit' boundary feature(s)", exported to QA SAP_transit.
+          Next: restore the local ini feature list.
+    3. SQL (prepare_sql_scripts.py, SEASON = "Winter", then Run_xxx.sql on QA q21 GISRW01) - DONE for 9 of 9
         - Commercial and private roads rerun 2026-12-10 after the fixes; blank-code check on all 8 finals = 0.
-        - Run_Transit.sql pending (after step 2 transit).
+        - Run_Transit.sql DONE 2026-12-11 09:54 (see CURRENT_STATUS.md for row counts). Comparison query DONE (see CURRENT_STATUS.md); pair check DONE (218 added, 126 dropped, net +92).
         - Servers: QA ms-gis-sql-q21 (GISRW01). Prod RW ms-gis-sql-p21 (GISRW01). Prod RO ms-gis-sql-p22 (GISRO01).
           Check which server SSMS is connected to before running USE [GISRW01];.
     4. qc_sql_tables.py - NOT IN REPO (open item 7). Manual count and blank-code queries used instead
@@ -163,8 +274,8 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
     5. Size the gap for Finance - DONE. qc/2026_winter_baseline_m1_r_counts.csv and
        qc/2026_winter_m1_r_comparison.csv. Commercial +4,737 PIDs, private roads +10 PIDs
        (22 dropped from R120/R140/R180, listed in EMAIL_DRAFTS.md for Finance to confirm).
-    6. alter_final_tables.py - PENDING until transit is done (TAXYEAR stays 2026). Then check the QA
-       Area_Rate_Overlay_Result service and send the email to Josh (EMAIL_DRAFTS.md).
+    6. alter_final_tables.py - DONE 2026-12-11 10:01 to 10:03 (QA only, TAXYEAR stays 2026). Post-load SQL check PASSED.
+       Pending: check the QA Area_Rate_Overlay_Result service and send the email to Josh (EMAIL_DRAFTS.md).
 
     Open items:
     6. RESOLVED (commit 89be3ae): two SQL inputs did not match what area_rates.py writes.
@@ -175,7 +286,7 @@ Moved from `steps.txt` on 2026-12-11 (steps.txt now holds only the general workf
     7. qc_sql_tables.py is listed above but is not in the repo.
     8. RESOLVED 2026-12-10: Tristan posted a 2026 Local Transit record to Prod RW (OBJECTID 825), matching
        the July boundary (353,433,767 m2 vs 353,433,764.97). The July run had used a 2026 record that only
-       existed outside Prod and was wiped by the QA copy. QA posting in progress (see step 2).
+       existed outside Prod and was wiped by the QA copy. Boundary confirmed in QA 2026-12-11 (see step 2).
     9. Stale SQL inputs (see known_issues.md section 6). Confirmed in QA: SAP_COMFAC_NEW and SAP_PRIVRD_R000
        to R210 are dated 2023-07-19. Every AR_*_FINAL_SAP that alter_final_tables.py loads was rebuilt
        2026-07-08 10:02 to 10:05 (AR_COM_NEW_FINAL_SAP 10:03:58, AR_PrivRd_FINAL_SAP 10:04:57) from those
