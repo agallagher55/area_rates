@@ -9,7 +9,7 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 **To:** Tristan Marvin
 **Cc:** Marcela (surname TBC)
-**Status:** Draft, not sent
+**Status:** Not sent, no longer needed. Tristan posted the 2026 Local Transit record to Prod on Dec 10 (Teams).
 **Send as:** a reply on Tristan's Dec 9 "RE: Assessment Roll" message.
 
 **Subject:** RE: Assessment Roll
@@ -34,7 +34,7 @@ Alex
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
 **Status:** Draft, not sent
-**Before sending:** check whether Marcela has loaded the 2026 transit boundary yet (Tristan replied Dec 9 that he'd touch base with her and load it); optionally spot check 40056350 and 41252198 in Pro.
+**Before sending:** transit boundary is in Prod (Dec 10) and Tristan is posting it to QA; send after transit is run and loaded, and update the transit bullet to say it's done; optionally spot check 40056350 and 41252198 in Pro.
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
 **Subject:** Winter 2026 area rates: QA status ahead of Dec 18
