@@ -58,6 +58,12 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
   slivers (under 2% inside) or no longer touch the boundary. Boundaries were last dated 2014 to 2019, so
   this is most likely parcel fabric change since 2023. Listed in the Finance email for confirmation.
 - R060 and R200 gains are new subdivision lots (41523xxx, 4148xxxx and 4150xxxx PIDs).
+- R060 and R200 gains check (QA, 2026-12-11): PIDs coded R060 or R200 in `Area_Rates_PID_AAN` but not in
+  `Area_Rates_PID_AAN_July2026_bak` with the same code. R060: 7 PIDs (41523044, 41523051, 41523069, 41523077,
+  41523085, 41523093, 41523119). R200: 27 PIDs (4148xxxx and 4150xxxx series, plus 40794372, 41469453 and
+  41550351). Spot check PASSED: 41523044 is a new lot (`LND_parcel_polygon` SDATE 2026-12-02, source LIC-PROPMAP,
+  19,398.9 m²) inside the R060 polygon (River Bend Rd & River Court Homeowners Association), and the QA
+  `web_RO.gdb` table returns M140, R060, M030 for it.
 
 ## Fixes made this run (all on main or the working branch)
 
@@ -183,6 +189,8 @@ valid, still has access to the service in QA and Prod, and that the service and 
 ## Optional / later
 
 - Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
+- Optional, not blocking: look in Pro at 40794372. It is an older-series PID among the R200 gains, so it may be a
+  reshaped or re-coded parcel rather than a new lot.
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
 - After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
