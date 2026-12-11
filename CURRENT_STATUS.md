@@ -16,7 +16,7 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 **Transit unblocked.** All nine overlays are now built in QA (`SAP_*` tables); `Run_Transit.sql` is also done (2026-12-11 09:54); the transit pair check is done too; only the load remains. Tristan confirmed on 2026-12-11 at 9:26 AM
 that the LTAR (2026 Local Transit) updates are complete in **both Prod and QA**. Boundary confirmed in QA and
-Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. Next: the two pre-load steps, then `alter_final_tables.py`.
+Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09:50). `Run_Transit.sql` DONE 2026-12-11 09:54: `AR_TRANSIT_FINAL_SAP` 105,880 rows vs July M060 105,787 (+93, +0.09%). Comparison query done (+101 PIDs, +97 AANs vs July). Pair check vs July done: 218 pairs added, 126 dropped, net +92. Transit is reviewed and ready to load. Both pre-load steps done (July backup, `*_FINAL_SAP` list). Next: `alter_final_tables.py` (QA only), expecting 730,452 rows.
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -123,13 +123,14 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
    GROUP BY ARCODE
    UNION ALL
    SELECT 'JULY ' + AREARATE_CODE, COUNT(DISTINCT PID), COUNT(DISTINCT AAN), COUNT(*)
-   FROM SDEADM.Area_Rates_PID_AAN
+   FROM SDEADM.Area_Rates_PID_AAN  -- after the load, use SDEADM.Area_Rates_PID_AAN_July2026_bak for July
    WHERE AREARATE_CODE = 'M060'
    GROUP BY AREARATE_CODE;
    ```
-5. **Load.** Two pre-load steps first:
-   - (a) **Back up the QA July table.** The script truncates `Area_Rates_PID_AAN`, and the July table is the
-     baseline for all comparisons:
+5. **Load.** Pre-load steps: **both DONE 2026-12-11** (QA q21).
+   - (a) **Backup of the QA July table: DONE.** `SDEADM.Area_Rates_PID_AAN_July2026_bak`, 724,558 rows (the July 2026
+     table). The script truncates `Area_Rates_PID_AAN`, so after the load the July baseline for all comparisons
+     is this `_bak` table. Statement used:
 
      ```sql
      USE [GISRW01];
@@ -137,11 +138,16 @@ Prod (2026-12-11). Transit-only `area_rates.py` run DONE 2026-12-11 (09:48 to 09
      SELECT * INTO SDEADM.Area_Rates_PID_AAN_July2026_bak FROM SDEADM.Area_Rates_PID_AAN;
      ```
 
-   - (b) **List every `*_FINAL_SAP` table in QA with row counts.** The script loads every `*_FINAL_SAP` table
-     except its skip list, so confirm nothing unexpected will be loaded.
+   - (b) **`*_FINAL_SAP` tables in QA listed: DONE.** The script loads every `*_FINAL_SAP` table except its skip list.
+     Will be loaded (9): AR_ACTIVE_TRANS 706, AR_BID 7,611, AR_COM_FAC_SERV 35,152, AR_COM_NEW 171,192,
+     AR_FIRE 107,790, AR_PrivRd 969, AR_STORMWATER 129,956, AR_taxdes 171,196, AR_TRANSIT 105,880.
+     Expected total in `Area_Rates_PID_AAN`: **730,452 rows** (July 724,558, +5,894).
+     Skipped by the skip list (5): AR_FIRE_REDUCED_RATE 399, AR_FIRE_WORSHIP_EXPT 250, AR_REGTRANS 153,053,
+     AR_taxdes_MAX 168,727, AR_taxdes_Pre 171,225. No stray tables.
 
-   Then run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb` only). Rerun the per-code counts on
-   `Area_Rates_PID_AAN`; there should be no blank `AREARATE_CODE` rows.
+   **Next:** run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb` only). Then confirm `Area_Rates_PID_AAN`
+   totals 730,452 rows with no blank `AREARATE_CODE` rows (rerun the per-code counts), and that the QA
+   `web_RO.gdb` table matches.
 6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
 7. **Send the email to Josh** from `EMAIL_DRAFTS.md` as a reply on the "RE: Assessment Roll" thread,
    updating the transit line first. Target: well before Dec 18.
@@ -159,6 +165,7 @@ valid, still has access to the service in QA and Prod, and that the service and 
 
 - Spot check in Pro that 40056350 (R180) and 41252198 (R140) sit outside their private road polygons.
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
+- After Finance signs off, drop the QA backup `SDEADM.Area_Rates_PID_AAN_July2026_bak` (keep it until then: it is the July baseline).
 - `qc_sql_tables.py` is missing from the repo (steps.txt open item 7).
 - Prod promotion follows the usual process after Finance signs off on QA.
 
