@@ -1,6 +1,6 @@
 # Current Status: 2026 Winter Area Rate Run
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 A pick-up-where-we-left-off note for the 2026 Winter run. For the full run order see `steps.txt`;
 for background on the problems found this season see `known_issues.md` (sections 3 to 7).
@@ -14,9 +14,8 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 
 ## Where we are
 
-**Blocked on transit.** Eight of nine area rates are built in QA. Transit is waiting on a
-2026 Local Transit boundary in Prod. Tristan Marvin replied Dec 9 that he'll check with Marcela
-and load it.
+**Waiting on transit in QA.** Eight of nine area rates are built in QA. The 2026 Local Transit boundary
+is in Prod (Dec 10); Tristan is posting it to QA. Then run transit and load.
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -72,15 +71,40 @@ and load it.
    `Run_Taxdes.sql`, `Run_ActiveTrans.sql`, `Run_Stormwater.sql` and `ar_Transit1_pid_SAP.sql` had the same
    NULL-only test that let blanks into commercial; fixed in the repo for future runs, no rerun needed now.
    (`SQL/ComFacServ` is the ComFac area rate, not commercial; it already deletes blank codes.)
-1. **Wait for the transit boundary.** DONE 2026-12-10: Tristan posted it. Prod (`ms-gis-sql-p21`) Default has OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10, 353,433,767 m² (same as the July boundary). It shows in `_evw` only (not yet compressed to base), which is fine. Not in QA, so run step 2. Check with Tristan or Marcela that a record with
-   `DESCRIP = '2026 Local Transit'` (exact text) is in Prod `LND_area_rate_transit`. If they use other
-   wording, change `descrip` in the local `area_rates.ini` to match.
-2. **Copy it to QA:** rerun `update_non_prod_poly_data.py`. Note this wipes any QA-only edits to the boundary layers.
+1. **Transit boundary: in Prod, being posted to QA.**
+   - Prod RW (`ms-gis-sql-p21`) Default has OBJECTID 825, DESCRIP `2026 Local Transit`, SDATE 2026-12-10,
+     353,433,767 m² (same as the July boundary). It shows in `_evw` only (not yet compressed to base), which is fine.
+   - 2026-12-10, 3:19 PM: it was not in QA yet. Tristan said he is posting it to QA himself.
+2. **Do NOT run `update_non_prod_poly_data.py`** for this. Tristan is posting to QA directly, and rerunning the
+   copy would also refresh the QA LINNS tables and parcel layer, so transit would be built from different
+   roll links than the other 8 area rates. Only fall back to it if Tristan can't post to QA.
+   Once he says it's posted, confirm on QA q21 (expect one row, `[2026 Local Transit]`, ~353,433,767 m²;
+   the OBJECTID will differ from Prod's 825):
+
+   ```sql
+   USE [GISRW01];
+
+   SELECT OBJECTID, '[' + DESCRIP + ']' AS descrip, SDATE, SHAPE.STArea() AS area_m2
+   FROM SDEADM.LND_area_rate_transit_evw
+   WHERE DESCRIP LIKE '%2026%';
+   ```
 3. **Run transit only:** in the local `area_rates.ini`, comment out every feature except
    `LND_area_rate_transit` with `;`, run `area_rates.py`, then restore the list. Expect
    "Using previously exported parcels" and "Selected N '2026 Local Transit' boundary feature(s)".
-4. **Run `Run_Transit.sql`** in SSMS on q21 `GISRW01`. Check `AR_TRANSIT_FINAL_SAP` has today's date and
-   sensible counts against the July table (M060 had 105,787 rows).
+4. **Run `Run_Transit.sql`** in SSMS on q21 `GISRW01`, then compare against the July table (M060 had 105,787 rows):
+
+   ```sql
+   USE [GISRW01];
+
+   SELECT ARCODE, COUNT(DISTINCT PID) AS pids, COUNT(DISTINCT ACCTNO) AS aans, COUNT(*) AS row_count
+   FROM SDEADM.AR_TRANSIT_FINAL_SAP
+   GROUP BY ARCODE
+   UNION ALL
+   SELECT 'JULY ' + AREARATE_CODE, COUNT(DISTINCT PID), COUNT(DISTINCT AAN), COUNT(*)
+   FROM SDEADM.Area_Rates_PID_AAN
+   WHERE AREARATE_CODE = 'M060'
+   GROUP BY AREARATE_CODE;
+   ```
 5. **Load:** run `alter_final_tables.py` (QA SDE and QA `web_RO.gdb`). Rerun the per-code counts on
    `Area_Rates_PID_AAN`; there should be no blank `AREARATE_CODE` rows.
 6. **Check the QA `Area_Rate_Overlay_Result` service** returns the new data.
