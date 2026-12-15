@@ -14,8 +14,7 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 that thread shows the token change has only been tested in QA and is not in SAP Production yet.
 **Before sending:** Live paragraph filled in 2026-12-15 from Peter Miles (Teams, 2026-12-15): Prod is not
 externalized yet; the rules are in place for QA, to be confirmed against Trimble Unity (Cityworks move to the cloud)
-before moving to Prod. Optional: confirm the Prod service still answers without a token (`.../MapServer/1/query?where=1%3D0&f=pjson`
-in a private browser window returns JSON, not "Token Required").
+before moving to Prod. Alex confirmed 2026-12-15 that the Prod service is still public.
 **Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
 
 **Subject:** RE: GIS Authenticator Ticket
@@ -26,7 +25,7 @@ Here is where the token authentication ("GIS authenticator") stands for each env
 
 **QA:** Gravity's token authentication was set up in the SAP quality system (SQ1) and tested against the secured QA area rate service on September 28. Sanjeev retrieved all five rates successfully. Nothing has changed on the GIS side since then, and QA now has the Winter data loaded, so a fresh test call from QA TRM should work without changes.
 
-**Live:** Production hasn't been externalized yet. The rules are in place in QA but still need to be confirmed against Trimble Unity (for the Cityworks move to the cloud) before they go to Prod. So the Prod GIS service hasn't changed, and Live TRM should connect as it does today. Gravity's token changes are still in SQ1, which is right for now: they should move to SAP Production at the same time as Prod is externalized. Lucie is coordinating that, so I've copied her here.
+**Live:** Production hasn't been externalized yet. The rules are in place in QA but still need to be confirmed against Trimble Unity (for the Cityworks move to the cloud) before they go to Prod. So the Prod GIS service is still public, and Live TRM should connect as it does today. Gravity's token changes are still in SQ1, which is right for now: they should move to SAP Production at the same time as Prod is externalized. Lucie is coordinating that, so I've copied her here.
 
 Could Gravity run a test call from QA TRM, and from Live TRM, whenever convenient? If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
 

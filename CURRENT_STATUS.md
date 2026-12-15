@@ -237,7 +237,8 @@ So "turning on the authenticator" in Live means moving Gravity's transports to S
 securing the Prod GIS service. That is a coordinated change, not something GIS can switch on alone.
 **Prod status (Peter Miles, Teams, 2026-12-15):** Prod is not externalized yet. The rules are in place for
 QA but will be confirmed against Trimble Unity (needed for the Cityworks move to the cloud) before moving to
-Prod; no date given. So the Prod service is unchanged and Live TRM should keep working as today. The reply in
+Prod; no date given. Alex confirmed 2026-12-15 that the Prod service is still public, so Live TRM should
+keep working as today. The reply in
 `EMAIL_DRAFTS.md` is updated to say this and is ready to send (see Next steps, item 3).
 
 ## Optional / later
