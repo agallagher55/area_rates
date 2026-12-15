@@ -1,6 +1,6 @@
 # Current Status: 2026 Winter Area Rate Run
 
-Last updated: 2026-12-11
+Last updated: 2026-12-15
 
 A pick-up-where-we-left-off note for the 2026 Winter run. For the full run order see `steps.txt`;
 for background on the problems found this season see `known_issues.md` (sections 3 to 7).
@@ -26,7 +26,7 @@ data. What remains is the hand-off to Finance and, after their sign-off, Prod. S
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
 | 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. Post-load SQL check PASSED 2026-12-11. |
-| Spot checks (QA `web_RO.gdb` table) | Passed 2026-12-11. |
+| Spot checks (QA `web_RO.gdb` table and published service) | Passed 2026-12-11 (table) and 2026-12-15 (secured QA service via Portal). |
 | Emails to Josh (2) | Drafted in `EMAIL_DRAFTS.md`, ready to send, not sent yet. |
 | Finance test from QA | Dec 18 evening (Josh). |
 | Prod promotion | After Finance signs off. Method to confirm (see Next steps, item 6). |
@@ -206,8 +206,13 @@ In order. Each says what triggers it and what done looks like.
 6. **Spot checks: DONE 2026-12-11, PASSED.** In the QA `web_RO.gdb` `Area_Rates_PID_AAN` table (the table the QA
    service reads): PID 40056350 returns M140, M090, M030 and no longer R180 (one of the 22 private roads
    drop-offs). PID 00002162, inside the 2026 Local Transit boundary, returns B000, M120, M050, M090, M010, M060
-   (M060 present). These were table checks in Pro, not a query of the published `Area_Rate_Overlay_Result` REST
-   service; Josh's connectivity test will exercise the service itself.
+   (M060 present). These were table checks in Pro.
+   **Published service check: PASSED 2026-12-15.** Signed in to QA Portal in Pro, added the Portal item
+   "Area Rate Overlay Results secure" (`Area_Rate_Overlay_Results` table): 730,452 rows, Updated Date
+   2026-12-11, and PID 41523044 returns M140, R060, M030. So the secured QA service is serving the Winter data.
+   (The QA REST HTML pages return "Services Directory disabled" (403); use `f=pjson` or Pro instead.)
+   QA Portal also lists a separate "Area Rate Overlay Results" item (not marked secure); confirm which one TRM
+   calls when doing the Portal service account checks.
 
 ## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
 
