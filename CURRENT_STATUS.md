@@ -237,11 +237,15 @@ So "turning on the authenticator" in Live means moving Gravity's transports to S
 securing the Prod GIS service. That is a coordinated change, not something GIS can switch on alone.
 **Prod status (Peter Miles, Teams, 2026-12-15):** Prod is not externalized yet. The rules are in place for
 QA but will be confirmed against Trimble Unity (needed for the Cityworks move to the cloud) before moving to
-Prod; no date given. Alex confirmed 2026-12-15 that the Prod service is still public, so Live TRM should
+Prod. He hopes Prod will be externalized by February to March 2027. Alex confirmed 2026-12-15 that the Prod service is still public, so Live TRM should
 keep working as today. The reply in
 `EMAIL_DRAFTS.md` is updated to say this and is ready to send (see Next steps, item 3).
 
 ## Optional / later
+
+- **Heads-up for the Summer 2027 run:** if Prod is externalized by then (hoped for February to March 2027),
+  the Prod overlay service will be secured and Live TRM will need Gravity's token changes moved to SAP
+  Production. Confirm both are done before the Summer load, and test a Live TRM call.
 
 - Spot check in Pro that 41252198 (R140) sits outside its private road polygon (40056350 checked 2026-12-11).
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.
