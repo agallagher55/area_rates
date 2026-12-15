@@ -211,9 +211,12 @@ In order. Each says what triggers it and what done looks like.
    "Area Rate Overlay Results secure" (`Area_Rate_Overlay_Results` table): 730,452 rows, Updated Date
    2026-12-11, and PID 41523044 returns M140, R060, M030. So the secured QA service is serving the Winter data.
    (The QA REST HTML pages return "Services Directory disabled" (403); use `f=pjson` or Pro instead.)
-   Note: per the externalization thread, "secure" may be the separate test service set up in QA for token
-   testing. TRM calls the original `Area_Rates/Area_Rate_Overlay_Result` (Portal item "Area Rate Overlay
-   Results", which was secured in QA in late September 2026). Recheck PID 41523044 on that item as well.
+   **Both QA services confirmed 2026-12-15** (added in Pro while signed in to QA Portal): the original
+   `https://gis-web-int-qa.halifax.ca/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result` (Portal item "Area
+   Rate Overlay Results", map image layer, item modified 2025-04-24), which is the one TRM calls, and the separate
+   test service `.../host/rest/services/Area_Rate_Overlay_Result_secure` (item "Area Rate Overlay Results secure",
+   2026-07-22) set up for token testing. Both return 730,452 rows with Updated Date 2026-12-11, so both read the
+   Winter data. A fresh test call from QA TRM should work with no changes.
 
 ## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
 
