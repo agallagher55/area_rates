@@ -41,10 +41,9 @@ In order. Each says what triggers it and what done looks like.
 2. **Send the QA status email to Josh** (`EMAIL_DRAFTS.md`, "Winter 2026 area rates, QA status"). Ready now.
    Reply on the "RE: Assessment Roll" thread, cc Kevin Berrigan and Tristan Marvin. It asks Josh to confirm the
    22 private roads drop-offs. Done when sent; mark it sent in `EMAIL_DRAFTS.md`.
-3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`, rewritten 2026-12-15). First check whether
-   the Prod GIS service is public or secured, and ask Lucie where the externalization production plan stands
-   (see "Finance connectivity check" below). Fill in the bracketed Live line, then send with Lucie copied.
-   Done when Gravity confirms the QA call works and everyone agrees when Live switches to the token.
+3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`, rewritten 2026-12-15). Ready to send, with
+   Lucie copied. Done when Gravity confirms the QA and Live calls work. Live moving to the token waits for Prod
+   externalization (after the Trimble Unity check), not for this load.
 4. **Before any further load, copy the updated repo scripts to T:.** The T: copy of `alter_final_tables.py`
    does not yet have the automatic dated backup (cc864be). Copy it over before the Prod load.
 5. **Dec 18 evening: Josh's test from QA.** Be reachable that evening. If he reports wrong codes, check the
@@ -236,9 +235,10 @@ Lucie Kendell, Rob Farmer, Sanjeev Sharma, Alex):
 
 So "turning on the authenticator" in Live means moving Gravity's transports to SAP Production, in step with
 securing the Prod GIS service. That is a coordinated change, not something GIS can switch on alone.
-**Still unknown:** whether the Prod GIS service is public or secured today (check before replying), and where
-Lucie's production plan stands. The reply in `EMAIL_DRAFTS.md` was rewritten 2026-12-15 to say this
-(see Next steps, item 3).
+**Prod status (Peter Miles, Teams, 2026-12-15):** Prod is not externalized yet. The rules are in place for
+QA but will be confirmed against Trimble Unity (needed for the Cityworks move to the cloud) before moving to
+Prod; no date given. So the Prod service is unchanged and Live TRM should keep working as today. The reply in
+`EMAIL_DRAFTS.md` is updated to say this and is ready to send (see Next steps, item 3).
 
 ## Optional / later
 
