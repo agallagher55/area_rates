@@ -1,6 +1,6 @@
 # Current Status: 2026 Winter Area Rate Run
 
-Last updated: 2026-12-11
+Last updated: 2026-12-15
 
 A pick-up-where-we-left-off note for the 2026 Winter run. For the full run order see `steps.txt`;
 for background on the problems found this season see `known_issues.md` (sections 3 to 7).
@@ -17,6 +17,8 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 **QA is complete and checked (2026-12-11).** All nine area rates are built and loaded into QA
 `Area_Rates_PID_AAN` (730,452 rows), with the post-load check and spot checks passed. Nothing is waiting on
 data. What remains is the hand-off to Finance and, after their sign-off, Prod. See **Next steps** below.
+2026-12-15: both QA overlay services confirmed serving the Winter data; the "GIS Authenticator Ticket" reply
+was sent (QA uses the token, Prod is still public until externalization, hoped for February to March 2027).
 
 | Step (steps.txt) | Status |
 |---|---|
@@ -26,8 +28,8 @@ data. What remains is the hand-off to Finance and, after their sign-off, Prod. S
 | 4. `qc_sql_tables.py` | Not in the repo (open item 7 in steps.txt). Manual count checks used instead. |
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
 | 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. Post-load SQL check PASSED 2026-12-11. |
-| Spot checks (QA `web_RO.gdb` table) | Passed 2026-12-11. |
-| Emails to Josh (2) | Drafted in `EMAIL_DRAFTS.md`, ready to send, not sent yet. |
+| Spot checks (QA `web_RO.gdb` table and published service) | Passed 2026-12-11 (table) and 2026-12-15 (secured QA service via Portal). |
+| Emails to Josh (2) | Authenticator reply SENT 2026-12-15. QA status email ready, not sent yet. |
 | Finance test from QA | Dec 18 evening (Josh). |
 | Prod promotion | After Finance signs off. Method to confirm (see Next steps, item 6). |
 
@@ -41,10 +43,10 @@ In order. Each says what triggers it and what done looks like.
 2. **Send the QA status email to Josh** (`EMAIL_DRAFTS.md`, "Winter 2026 area rates, QA status"). Ready now.
    Reply on the "RE: Assessment Roll" thread, cc Kevin Berrigan and Tristan Marvin. It asks Josh to confirm the
    22 private roads drop-offs. Done when sent; mark it sent in `EMAIL_DRAFTS.md`.
-3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`). First check in Portal that the service
-   account TRM uses still works (not expired or reset), still has access to `Area_Rate_Overlay_Result` in QA
-   and Prod Portal, and that the service and token URLs are unchanged since last season. Then send, and be
-   available while Gravity runs test calls from QA and Live TRM. Done when Gravity confirms both connect.
+3. **"GIS Authenticator Ticket" reply: SENT 2026-12-15** (`EMAIL_DRAFTS.md`). It also told Josh QA data is live
+   and ready to pull. Still open: Gravity or Josh confirming the QA and Live TRM test calls work; follow up if
+   nothing comes back before Dec 18. Live moving to the token waits for Prod externalization (after the Trimble
+   Unity check), not for this load.
 4. **Before any further load, copy the updated repo scripts to T:.** The T: copy of `alter_final_tables.py`
    does not yet have the automatic dated backup (cc864be). Copy it over before the Prod load.
 5. **Dec 18 evening: Josh's test from QA.** Be reachable that evening. If he reports wrong codes, check the
@@ -206,19 +208,47 @@ In order. Each says what triggers it and what done looks like.
 6. **Spot checks: DONE 2026-12-11, PASSED.** In the QA `web_RO.gdb` `Area_Rates_PID_AAN` table (the table the QA
    service reads): PID 40056350 returns M140, M090, M030 and no longer R180 (one of the 22 private roads
    drop-offs). PID 00002162, inside the 2026 Local Transit boundary, returns B000, M120, M050, M090, M010, M060
-   (M060 present). These were table checks in Pro, not a query of the published `Area_Rate_Overlay_Result` REST
-   service; Josh's connectivity test will exercise the service itself.
+   (M060 present). These were table checks in Pro.
+   **Published service check: PASSED 2026-12-15.** Signed in to QA Portal in Pro, added the Portal item
+   "Area Rate Overlay Results secure" (`Area_Rate_Overlay_Results` table): 730,452 rows, Updated Date
+   2026-12-11, and PID 41523044 returns M140, R060, M030. So the secured QA service is serving the Winter data.
+   (The QA REST HTML pages return "Services Directory disabled" (403); use `f=pjson` or Pro instead.)
+   **Both QA services confirmed 2026-12-15** (added in Pro while signed in to QA Portal): the original
+   `https://gis-web-int-qa.halifax.ca/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result` (Portal item "Area
+   Rate Overlay Results", map image layer, item modified 2025-04-24), which is the one TRM calls, and the separate
+   test service `.../host/rest/services/Area_Rate_Overlay_Result_secure` (item "Area Rate Overlay Results secure",
+   2026-07-22) set up for token testing. Both return 730,452 rows with Updated Date 2026-12-11, so both read the
+   Winter data. A fresh test call from QA TRM should work with no changes.
 
 ## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
 
 Josh asked for the "GIS authenticator" to be turned on, with connectivity verified from QA and Live TRM to
-GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma). Since last season the
-overlay service is secured in Portal and the vendor gets a token with a service account, so nothing should
-need changing on the GIS side. Reply drafted in `EMAIL_DRAFTS.md` (ready; see Next steps, item 3): confirm no
-changes and ask Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
-valid, still has access to the service in QA and Prod, and that the service and token URLs are unchanged.
+GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma).
+
+Background, from the "RE: Externalization - SAP update" email thread (Aug 25 to Nov 19, 2026; Jill Landry,
+Lucie Kendell, Rob Farmer, Sanjeev Sharma, Alex):
+- The externalization project changed the GIS area rate service SAP uses from public to organization (secured).
+  Gravity IT (Adrian) added token authentication on the SAP side. The URL TRM calls did not change:
+  `/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result/MapServer/1/query?where=AAN IN (...)&outFields=AAN,AREARATE_CODE,TAXYEAR,PID,UPDATED&f=json`.
+- In QA, a separate secured test service was set up first; then Mike Potter secured the original QA service.
+  On 2026-09-28 Sanjeev retrieved all 5 rates from QA with the token, with no further SAP change.
+- The SAP changes ("transports") stayed in SAP QA (SQ1). Sanjeev asked twice (Oct 14, Nov 10) whether to move
+  them to Production or back them out. On 2026-11-19 Lucie replied that no more testing was needed and a plan
+  for production would come in early December.
+
+So "turning on the authenticator" in Live means moving Gravity's transports to SAP Production, in step with
+securing the Prod GIS service. That is a coordinated change, not something GIS can switch on alone.
+**Prod status (Peter Miles, Teams, 2026-12-15):** Prod is not externalized yet. The rules are in place for
+QA but will be confirmed against Trimble Unity (needed for the Cityworks move to the cloud) before moving to
+Prod. He hopes Prod will be externalized by February to March 2027. Alex confirmed 2026-12-15 that the Prod service is still public, so Live TRM should
+keep working as today. The reply was sent
+2026-12-15 (see Next steps, item 3).
 
 ## Optional / later
+
+- **Heads-up for the Summer 2027 run:** if Prod is externalized by then (hoped for February to March 2027),
+  the Prod overlay service will be secured and Live TRM will need Gravity's token changes moved to SAP
+  Production. Confirm both are done before the Summer load, and test a Live TRM call.
 
 - Spot check in Pro that 41252198 (R140) sits outside its private road polygon (40056350 checked 2026-12-11).
 - After sign-off, drop leftover QA tables: `SAP_PrivRd_*_compare`, `SAP_COMFAC_NEW`.

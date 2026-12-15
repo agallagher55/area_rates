@@ -79,6 +79,10 @@ Servers (SQL Server, SSMS)
       https://gis-web-int-qa.halifax.ca/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result/MapServer/1
 
 6. Hand off
+    - TRM (SAP) calls .../Area_Rates/Area_Rate_Overlay_Result/MapServer/1/query by AAN. Since Sept 2026 the
+      QA service is secured and SAP QA (SQ1) gets a token (Gravity IT). Prod stays public until Prod
+      externalization; at that point Gravity's token changes must move to SAP Production at the same time.
+      If Finance asks for connectivity checks, confirm which state each environment is in before replying.
     - Email Finance (draft in EMAIL_DRAFTS.md): QA is ready, the main changes vs the last load,
       and anything they need to confirm.
     - After Finance signs off on QA, promote to Prod, then drop leftover working tables.

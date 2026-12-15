@@ -5,24 +5,32 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 ---
 
-## 2026-12-11: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
+## 2026-12-15: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
 
 **To:** Josh Ivey (Finance)
-**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email)
-**Status:** Draft, not sent. Transit is loaded in QA (2026-12-11), so this is ready to send once the Portal service account checks in the "Before sending" line below are done.
-**Before sending:** check that the Portal service account TRM uses still works (not expired or reset), still has
-access to the overlay service in both QA and Prod Portal, and that the service and token URLs are unchanged since last season.
-**Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
+**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (Lucie Kendell not added)
+**Status:** SENT 2026-12-15, as a reply on Josh's Dec 10 "GIS Authenticator Ticket" email. Alex shortened the
+draft before sending; the text below is what was sent. Waiting on Gravity or Josh to confirm the QA and Live
+test calls.
+**Background:** "RE: Externalization - SAP update" thread (Aug 25 to Nov 19, 2026), and Peter Miles (Teams,
+2026-12-15): Prod is not externalized yet, hoped for February to March 2027. Alex confirmed 2026-12-15 that the
+Prod service is still public.
 
 **Subject:** RE: GIS Authenticator Ticket
 
-Hi Josh,
+Hey Josh,
 
-Nothing has changed on the GIS side since last season. The area rate overlay service is still secured through Portal, and TRM gets a token with the same service account to access it in both QA and Live.
+Here is where the token authentication ("GIS authenticator") stands for each environment.
 
-If Gravity can run a test call from QA TRM and Live TRM whenever convenient, we can confirm connectivity before the load. If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
+QA: Gravity's token authentication was set up in SAP and tested against the secured QA area rate service back in September. That service is still secured and TRM should work without changes.
 
-Thanks,
+Live: Production hasn't been externalized yet. Prod externalization hoped for around February to March. So the Prod GIS service is still public, and Live TRM should connect as it does today.
+
+QA data is live and ready to be pulled today.
+
+Let me know if there are any questions.
+
+Thanks!
 Alex
 
 ---
@@ -55,7 +63,8 @@ Alex
 
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
-**Status:** Draft, not sent
+**Status:** Draft, not sent. Josh was told on 2026-12-15 (Authenticator reply) that QA data is live, but this
+email is still needed for the Commercial and Private Roads changes and the 22 PIDs he needs to confirm.
 **Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); the spot checks are done (2026-12-11); ready to send; optionally spot check 41252198 in Pro against its private road polygon (40056350 checked 2026-12-11).
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
