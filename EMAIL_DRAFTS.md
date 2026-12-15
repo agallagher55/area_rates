@@ -5,32 +5,32 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 
 ---
 
-## 2026-12-11: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
+## 2026-12-15: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
 
 **To:** Josh Ivey (Finance)
-**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email), plus Lucie Kendell (leads the production plan for externalization)
-**Status:** Draft, not sent, ready to send. Rewritten 2026-12-15 after reading the "RE: Externalization - SAP update" thread
-(Aug 25 to Nov 19, 2026). The first version said nothing had changed and that Live TRM already used a token;
-that thread shows the token change has only been tested in QA and is not in SAP Production yet.
-**Before sending:** Live paragraph filled in 2026-12-15 from Peter Miles (Teams, 2026-12-15): Prod is not
-externalized yet; the rules are in place for QA, to be confirmed against Trimble Unity (Cityworks move to the cloud)
-before moving to Prod; he hopes Prod will be externalized by February to March 2027. Alex confirmed
-2026-12-15 that the Prod service is still public.
-**Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
+**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (Lucie Kendell not added)
+**Status:** SENT 2026-12-15, as a reply on Josh's Dec 10 "GIS Authenticator Ticket" email. Alex shortened the
+draft before sending; the text below is what was sent. Waiting on Gravity or Josh to confirm the QA and Live
+test calls.
+**Background:** "RE: Externalization - SAP update" thread (Aug 25 to Nov 19, 2026), and Peter Miles (Teams,
+2026-12-15): Prod is not externalized yet, hoped for February to March 2027. Alex confirmed 2026-12-15 that the
+Prod service is still public.
 
 **Subject:** RE: GIS Authenticator Ticket
 
-Hi Josh,
+Hey Josh,
 
 Here is where the token authentication ("GIS authenticator") stands for each environment.
 
-**QA:** Gravity's token authentication was set up in the SAP quality system (SQ1) and tested against the secured QA area rate service on September 28. Sanjeev retrieved all five rates successfully. Nothing has changed on the GIS side since then, and QA now has the Winter data loaded, so a fresh test call from QA TRM should work without changes.
+QA: Gravity's token authentication was set up in SAP and tested against the secured QA area rate service back in September. That service is still secured and TRM should work without changes.
 
-**Live:** Production hasn't been externalized yet. The rules are in place in QA but still need to be confirmed against Trimble Unity (for the Cityworks move to the cloud) before they go to Prod, with Prod externalization hoped for around February to March. So the Prod GIS service is still public, and Live TRM should connect as it does today. Gravity's token changes are still in SQ1, which is right for now: they should move to SAP Production at the same time as Prod is externalized. Lucie is coordinating that, so I've copied her here.
+Live: Production hasn't been externalized yet. Prod externalization hoped for around February to March. So the Prod GIS service is still public, and Live TRM should connect as it does today.
 
-Could Gravity run a test call from QA TRM, and from Live TRM, whenever convenient? If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
+QA data is live and ready to be pulled today.
 
-Thanks,
+Let me know if there are any questions.
+
+Thanks!
 Alex
 
 ---

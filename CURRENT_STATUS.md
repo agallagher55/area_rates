@@ -27,7 +27,7 @@ data. What remains is the hand-off to Finance and, after their sign-off, Prod. S
 | 5. Size the change for Finance | Done. See `qc/2026_winter_m1_r_comparison.csv`. |
 | 6. `alter_final_tables.py` (load into `Area_Rates_PID_AAN`) | DONE 2026-12-11 10:01 to 10:03 on QA only (`qa_RW_sdeadm.sde` and `\\msfs06\GISApp\QA\Data\FileGDBs\web_RO.gdb`), exit code 0. Post-load SQL check PASSED 2026-12-11. |
 | Spot checks (QA `web_RO.gdb` table and published service) | Passed 2026-12-11 (table) and 2026-12-15 (secured QA service via Portal). |
-| Emails to Josh (2) | Drafted in `EMAIL_DRAFTS.md`, ready to send, not sent yet. |
+| Emails to Josh (2) | Authenticator reply SENT 2026-12-15. QA status email ready, not sent yet. |
 | Finance test from QA | Dec 18 evening (Josh). |
 | Prod promotion | After Finance signs off. Method to confirm (see Next steps, item 6). |
 
@@ -41,9 +41,10 @@ In order. Each says what triggers it and what done looks like.
 2. **Send the QA status email to Josh** (`EMAIL_DRAFTS.md`, "Winter 2026 area rates, QA status"). Ready now.
    Reply on the "RE: Assessment Roll" thread, cc Kevin Berrigan and Tristan Marvin. It asks Josh to confirm the
    22 private roads drop-offs. Done when sent; mark it sent in `EMAIL_DRAFTS.md`.
-3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`, rewritten 2026-12-15). Ready to send, with
-   Lucie copied. Done when Gravity confirms the QA and Live calls work. Live moving to the token waits for Prod
-   externalization (after the Trimble Unity check), not for this load.
+3. **"GIS Authenticator Ticket" reply: SENT 2026-12-15** (`EMAIL_DRAFTS.md`). It also told Josh QA data is live
+   and ready to pull. Still open: Gravity or Josh confirming the QA and Live TRM test calls work; follow up if
+   nothing comes back before Dec 18. Live moving to the token waits for Prod externalization (after the Trimble
+   Unity check), not for this load.
 4. **Before any further load, copy the updated repo scripts to T:.** The T: copy of `alter_final_tables.py`
    does not yet have the automatic dated backup (cc864be). Copy it over before the Prod load.
 5. **Dec 18 evening: Josh's test from QA.** Be reachable that evening. If he reports wrong codes, check the
@@ -238,8 +239,8 @@ securing the Prod GIS service. That is a coordinated change, not something GIS c
 **Prod status (Peter Miles, Teams, 2026-12-15):** Prod is not externalized yet. The rules are in place for
 QA but will be confirmed against Trimble Unity (needed for the Cityworks move to the cloud) before moving to
 Prod. He hopes Prod will be externalized by February to March 2027. Alex confirmed 2026-12-15 that the Prod service is still public, so Live TRM should
-keep working as today. The reply in
-`EMAIL_DRAFTS.md` is updated to say this and is ready to send (see Next steps, item 3).
+keep working as today. The reply was sent
+2026-12-15 (see Next steps, item 3).
 
 ## Optional / later
 
