@@ -8,19 +8,28 @@ Each entry notes who it's for, its status, and any figures to confirm before sen
 ## 2026-12-11: GIS Authenticator Ticket, connectivity check (to Josh Ivey)
 
 **To:** Josh Ivey (Finance)
-**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email)
-**Status:** Draft, not sent. Transit is loaded in QA (2026-12-11), so this is ready to send once the Portal service account checks in the "Before sending" line below are done.
-**Before sending:** check that the Portal service account TRM uses still works (not expired or reset), still has
-access to the overlay service in both QA and Prod Portal, and that the service and token URLs are unchanged since last season.
+**Cc:** Sarah Stahlhut, Anja Grauer, Adrian Vaughan (Gravity IT), Rob Farmer, Abiola Osibanjo, Sanjeev Sharma (all on Josh's original email), plus Lucie Kendell (leads the production plan for externalization)
+**Status:** Draft, not sent. Rewritten 2026-12-15 after reading the "RE: Externalization - SAP update" thread
+(Aug 25 to Nov 19, 2026). The first version said nothing had changed and that Live TRM already used a token;
+that thread shows the token change has only been tested in QA and is not in SAP Production yet.
+**Before sending:**
+1. Check whether the **Prod** GIS service `Area_Rates/Area_Rate_Overlay_Result` is still public or now secured: open
+   its `.../MapServer/1/query?where=1%3D0&f=pjson` URL in a private browser window (not signed in). Data or an empty
+   result means public; "Token Required" (499) means secured. Fill in the bracketed line below.
+2. Ask Lucie where the production plan for externalization stands (she said a concrete plan would come in early December).
 **Send as:** a reply on Josh's Dec 10 "GIS Authenticator Ticket" email.
 
 **Subject:** RE: GIS Authenticator Ticket
 
 Hi Josh,
 
-Nothing has changed on the GIS side since last season. The area rate overlay service is still secured through Portal, and TRM gets a token with the same service account to access it in both QA and Live.
+Here is where the token authentication ("GIS authenticator") stands for each environment.
 
-If Gravity can run a test call from QA TRM and Live TRM whenever convenient, we can confirm connectivity before the load. If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
+**QA:** Gravity's token authentication was set up in the SAP quality system (SQ1) and tested against the secured QA area rate service on September 28. Sanjeev retrieved all five rates successfully. Nothing has changed on the GIS side since then, and QA now has the Winter data loaded, so a fresh test call from QA TRM should work without changes.
+
+**Live:** As far as I know, Gravity's token changes are still sitting in SQ1 and have not been moved to SAP Production, so Live TRM still calls the Prod service the original way. [The Prod GIS service is still public, so Live TRM should connect as it does today. / The Prod GIS service is now secured, so Live TRM needs the token changes moved to Production before it can connect.] Moving the token changes to Production and securing the Prod service need to happen together. Lucie is preparing that plan, so I've copied her here.
+
+Could Gravity run a test call from QA TRM, and from Live TRM, whenever convenient? If anything fails, send me the error message and the time of the attempt and I'll check it on our end.
 
 Thanks,
 Alex

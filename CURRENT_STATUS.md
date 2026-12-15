@@ -41,10 +41,10 @@ In order. Each says what triggers it and what done looks like.
 2. **Send the QA status email to Josh** (`EMAIL_DRAFTS.md`, "Winter 2026 area rates, QA status"). Ready now.
    Reply on the "RE: Assessment Roll" thread, cc Kevin Berrigan and Tristan Marvin. It asks Josh to confirm the
    22 private roads drop-offs. Done when sent; mark it sent in `EMAIL_DRAFTS.md`.
-3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`). First check in Portal that the service
-   account TRM uses still works (not expired or reset), still has access to `Area_Rate_Overlay_Result` in QA
-   and Prod Portal, and that the service and token URLs are unchanged since last season. Then send, and be
-   available while Gravity runs test calls from QA and Live TRM. Done when Gravity confirms both connect.
+3. **Reply to the "GIS Authenticator Ticket"** (`EMAIL_DRAFTS.md`, rewritten 2026-12-15). First check whether
+   the Prod GIS service is public or secured, and ask Lucie where the externalization production plan stands
+   (see "Finance connectivity check" below). Fill in the bracketed Live line, then send with Lucie copied.
+   Done when Gravity confirms the QA call works and everyone agrees when Live switches to the token.
 4. **Before any further load, copy the updated repo scripts to T:.** The T: copy of `alter_final_tables.py`
    does not yet have the automatic dated backup (cc864be). Copy it over before the Prod load.
 5. **Dec 18 evening: Josh's test from QA.** Be reachable that evening. If he reports wrong codes, check the
@@ -211,17 +211,31 @@ In order. Each says what triggers it and what done looks like.
    "Area Rate Overlay Results secure" (`Area_Rate_Overlay_Results` table): 730,452 rows, Updated Date
    2026-12-11, and PID 41523044 returns M140, R060, M030. So the secured QA service is serving the Winter data.
    (The QA REST HTML pages return "Services Directory disabled" (403); use `f=pjson` or Pro instead.)
-   QA Portal also lists a separate "Area Rate Overlay Results" item (not marked secure); confirm which one TRM
-   calls when doing the Portal service account checks.
+   Note: per the externalization thread, "secure" may be the separate test service set up in QA for token
+   testing. TRM calls the original `Area_Rates/Area_Rate_Overlay_Result` (Portal item "Area Rate Overlay
+   Results", which was secured in QA in late September 2026). Recheck PID 41523044 on that item as well.
 
 ## Finance connectivity check (Josh, "GIS Authenticator Ticket", 2026-12-10)
 
 Josh asked for the "GIS authenticator" to be turned on, with connectivity verified from QA and Live TRM to
-GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma). Since last season the
-overlay service is secured in Portal and the vendor gets a token with a service account, so nothing should
-need changing on the GIS side. Reply drafted in `EMAIL_DRAFTS.md` (ready; see Next steps, item 3): confirm no
-changes and ask Gravity to run a test call from QA and Live TRM. Before replying, check that the Portal service account is still
-valid, still has access to the service in QA and Prod, and that the service and token URLs are unchanged.
+GIS before the roll load (cc Gravity IT, Rob Farmer, Abiola Osibanjo, Sanjeev Sharma).
+
+Background, from the "RE: Externalization - SAP update" email thread (Aug 25 to Nov 19, 2026; Jill Landry,
+Lucie Kendell, Rob Farmer, Sanjeev Sharma, Alex):
+- The externalization project changed the GIS area rate service SAP uses from public to organization (secured).
+  Gravity IT (Adrian) added token authentication on the SAP side. The URL TRM calls did not change:
+  `/hrm/rest/services/Area_Rates/Area_Rate_Overlay_Result/MapServer/1/query?where=AAN IN (...)&outFields=AAN,AREARATE_CODE,TAXYEAR,PID,UPDATED&f=json`.
+- In QA, a separate secured test service was set up first; then Mike Potter secured the original QA service.
+  On 2026-09-28 Sanjeev retrieved all 5 rates from QA with the token, with no further SAP change.
+- The SAP changes ("transports") stayed in SAP QA (SQ1). Sanjeev asked twice (Oct 14, Nov 10) whether to move
+  them to Production or back them out. On 2026-11-19 Lucie replied that no more testing was needed and a plan
+  for production would come in early December.
+
+So "turning on the authenticator" in Live means moving Gravity's transports to SAP Production, in step with
+securing the Prod GIS service. That is a coordinated change, not something GIS can switch on alone.
+**Still unknown:** whether the Prod GIS service is public or secured today (check before replying), and where
+Lucie's production plan stands. The reply in `EMAIL_DRAFTS.md` was rewritten 2026-12-15 to say this
+(see Next steps, item 3).
 
 ## Optional / later
 
