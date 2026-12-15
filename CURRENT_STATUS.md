@@ -17,6 +17,8 @@ on the **evening of Dec 18, 2026**. Everything in this run is against **QA** (`m
 **QA is complete and checked (2026-12-11).** All nine area rates are built and loaded into QA
 `Area_Rates_PID_AAN` (730,452 rows), with the post-load check and spot checks passed. Nothing is waiting on
 data. What remains is the hand-off to Finance and, after their sign-off, Prod. See **Next steps** below.
+2026-12-15: both QA overlay services confirmed serving the Winter data; the "GIS Authenticator Ticket" reply
+was sent (QA uses the token, Prod is still public until externalization, hoped for February to March 2027).
 
 | Step (steps.txt) | Status |
 |---|---|

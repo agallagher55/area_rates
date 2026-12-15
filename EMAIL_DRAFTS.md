@@ -63,7 +63,8 @@ Alex
 
 **To:** Josh Ivey (Finance)
 **Cc:** Kevin Berrigan, Tristan Marvin (both on the original Assessment Roll thread)
-**Status:** Draft, not sent
+**Status:** Draft, not sent. Josh was told on 2026-12-15 (Authenticator reply) that QA data is live, but this
+email is still needed for the Commercial and Private Roads changes and the 22 PIDs he needs to confirm.
 **Before sending:** all nine area rates are loaded in QA as of 2026-12-11 (post-load check passed); the spot checks are done (2026-12-11); ready to send; optionally spot check 41252198 in Pro against its private road polygon (40056350 checked 2026-12-11).
 **Send as:** a reply on the "RE: Assessment Roll" thread.
 
